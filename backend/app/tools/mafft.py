@@ -4,13 +4,11 @@ from __future__ import annotations
 import asyncio
 import os
 import shlex
-import subprocess
 import tempfile
 from typing import Any
 
-from app.tools.registry import ToolDef, ParamDef, register
 from app.tools._subprocess import stream_subprocess as _stream_subprocess
-
+from app.tools.registry import ParamDef, ToolDef, register
 
 STRATEGIES = {
     "auto": ["--auto"],
@@ -102,7 +100,7 @@ def _run_mafft(fasta_text: str, params: dict[str, Any], output_name: str, log=No
 
 
 async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str, log=None) -> dict[str, Any]:
-    from app.tools._inputs import get_input_text, get_input_metadata, build_output_label
+    from app.tools._inputs import build_output_label, get_input_metadata, get_input_text
     if log:
         log("resolving input FASTA…")
     fasta_text = get_input_text(inputs, project_id)
@@ -112,6 +110,11 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str, l
 
 register(ToolDef(
     id="mafft",
+    category='Alignment & phylogeny',
+    executables=('mafft',),
+    citations=(
+        'Katoh K, Standley DM (2013) MAFFT multiple sequence alignment software version 7. Mol Biol Evol 30:772-780.',
+    ),
     label="MAFFT (alignment)",
     description="Multiple sequence alignment.",
     inputs={"fasta_files": "many", "species": "optional"},

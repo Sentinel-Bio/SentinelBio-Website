@@ -32,16 +32,17 @@ import re
 import shutil
 import subprocess
 import tempfile
-from pathlib import Path
 from typing import Any
 
-from app.files import store as filestore
-from app.supabase_client import service_client
 from app.tools.annotate_gene import (
-    _has, _require, _read_project_file,
-    _parse_fasta_to_seq, _revcomp_dna, _translate_dna,
+    _has,
+    _parse_fasta_to_seq,
+    _read_project_file,
+    _require,
+    _revcomp_dna,
+    _translate_dna,
 )
-from app.tools.registry import ToolDef, ParamDef, register
+from app.tools.registry import ParamDef, ToolDef, register
 
 
 def _sha256(data: bytes | str) -> str:
@@ -312,7 +313,7 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -
             target_path, gene_data["seqid"], gene_data["cds_spans"],
         )
         if not cds_seq:
-            raise RuntimeError(f"failed to extract CDS bases from target")
+            raise RuntimeError("failed to extract CDS bases from target")
 
         protein = _translate_dna(cds_seq)
 
@@ -392,6 +393,12 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -
 
 register(ToolDef(
     id="annotate_gene_liftoff",
+    category='Search & annotation',
+    executables=('liftoff', 'samtools'),
+    packages=('biopython',),
+    citations=(
+        'Shumate A, Salzberg SL (2021) Liftoff: accurate mapping of gene annotations. Bioinformatics 37:1639-1643.',
+    ),
     label="Annotate gene (Liftoff)",
     description=(
         "Transfer a gene's annotation from a reference to a target genome "

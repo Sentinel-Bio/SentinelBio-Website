@@ -15,16 +15,16 @@ import asyncio
 import gzip
 import hashlib
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from app.files import store as filestore
 from app.supabase_client import service_client
-from app.tools.registry import ToolDef, ParamDef, register
+from app.tools.registry import ParamDef, ToolDef, register
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _download_assembly(
@@ -150,6 +150,8 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -
 
 register(ToolDef(
     id="ncbi_fetch_assembly",
+    category='Data retrieval',
+    packages=('biopython',),
     label="Fetch NCBI assembly",
     description=(
         "Download a whole-genome FASTA from NCBI to project storage. "

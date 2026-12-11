@@ -27,8 +27,7 @@ from typing import Any
 
 from app.files import store as filestore
 from app.supabase_client import service_client
-from app.tools.registry import ToolDef, ParamDef, register
-
+from app.tools.registry import ParamDef, ToolDef, register
 
 # Standard genetic code (table 1). For mitochondrial / alternative codes,
 # Biopython has CodonTable; we stick to standard for nuclear DNA which is
@@ -180,7 +179,6 @@ def _load_input_file(file_id: str, project_id: str) -> dict[str, Any]:
 def _extract_cds_from_genbank_text(text: str) -> list[dict[str, str]]:
     """Reuse files.py logic for parsing CDS from .gb. Returns list of
     {header, protein, cds_seq, accession}."""
-    from io import StringIO
     from Bio import SeqIO
 
     out = []
@@ -357,6 +355,11 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -
 
 register(ToolDef(
     id="translate_dna",
+    category='Sequence QC & preparation',
+    packages=('biopython',),
+    citations=(
+        'Cock PJA et al. (2009) Biopython. Bioinformatics 25:1422-1423.',
+    ),
     label="Translate DNA → protein",
     description=(
         "Translate DNA/RNA to protein. 'auto' mode is smart: uses CDS feature "

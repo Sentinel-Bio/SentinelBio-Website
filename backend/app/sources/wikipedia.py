@@ -1,9 +1,10 @@
 """Wikipedia summary + lead image via REST API."""
 from __future__ import annotations
 
-import urllib.parse
 import re
+import urllib.parse
 from typing import Any
+
 import httpx
 
 SUMMARY_URL = "https://en.wikipedia.org/api/rest_v1/page/summary/{title}"
@@ -45,6 +46,8 @@ async def fetch_summary(scientific_name: str) -> dict | None:
         "description": data.get("description"),
         "wikipedia_url": (data.get("content_urls", {}).get("desktop", {}) or {}).get("page"),
         "image_url": image_url,
+        # A small, ready-made thumbnail (the full-size original can be many MB).
+        "thumbnail_url": thumb.get("source"),
     }
 
 def extract_traits_from_wiki(summary_text: str | None) -> list[dict[str, Any]]:

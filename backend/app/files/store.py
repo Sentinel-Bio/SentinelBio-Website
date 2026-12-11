@@ -13,21 +13,14 @@ from __future__ import annotations
 
 import hashlib
 import os
-import shutil
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import AsyncIterator, BinaryIO
+from typing import BinaryIO
 
 from app.config import get_settings
 
 
 def _base_dir() -> Path:
-    settings = get_settings()
-    base = getattr(settings, "files_dir", None) or os.environ.get("SENTINEL_FILES_DIR")
-    if not base:
-        # Default for local dev.
-        base = "./data/files"
-    p = Path(base).resolve()
+    p = Path(get_settings().files_dir).resolve()
     p.mkdir(parents=True, exist_ok=True)
     return p
 
@@ -150,7 +143,7 @@ def read_bytes(project_id: str, relpath: str, max_bytes: int = 100 * 1024 * 1024
     if not p.exists():
         raise FileNotFoundError(relpath)
     if p.stat().st_size > max_bytes:
-        raise ValueError(f"File too large for in-memory read")
+        raise ValueError("File too large for in-memory read")
     return p.read_bytes()
 
 
@@ -160,6 +153,19 @@ def absolute_path(project_id: str, relpath: str) -> Path:
     if not p.exists():
         raise FileNotFoundError(relpath)
     return p
+
+
+def exists(project_id: str, relpath: str) -> bool:
+    """True if `relpath` resolves to an existing path inside the project dir."""
+    try:
+        return safe_join(project_id, relpath).exists()
+    except ValueError:
+        return False
+
+
+def rename(project_id: str, old_relpath: str, new_relpath: str) -> None:
+    """Move a file within the project directory. Raises OSError on failure."""
+    os.rename(safe_join(project_id, old_relpath), safe_join(project_id, new_relpath))
 
 
 def delete(project_id: str, relpath: str) -> bool:

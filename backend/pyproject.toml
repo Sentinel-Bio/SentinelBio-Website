@@ -19,12 +19,15 @@ dependencies = [
   "dendropy>=5.0.8",
 ]
 
-[tool.uv]
-dev-dependencies = [
+[dependency-groups]
+dev = [
   "pytest>=8.3.0",
   "ruff>=0.7.0",
   "mypy>=1.13.0",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [build-system]
 requires = ["hatchling"]
@@ -39,3 +42,8 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "B", "UP"]
+ignore = [
+  "B008",  # FastAPI idiom (File(...), Depends(...) in signatures)
+  "E501",  # long prose strings in tool descriptions/help text
+  "N806",  # scientific notation in math code (S, D, N …)
+]

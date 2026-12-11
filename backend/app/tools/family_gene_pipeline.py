@@ -34,8 +34,7 @@ from typing import Any
 from app.sources import ncbi
 from app.tools import blast as blast_tool
 from app.tools import mafft as mafft_tool
-from app.tools.registry import ToolDef, ParamDef, register
-
+from app.tools.registry import ParamDef, ToolDef, register
 
 # Strategy identifiers (blast_only kept as an alias of blast_clade for back-compat
 # with already-saved runs).
@@ -377,7 +376,7 @@ def _run_pipeline(
         per_member = [{"method": "symbol_or_fallback", "status": "see logs"}]
 
     _emit(f"acquisition complete: {found} homolog sequence(s) collected"
-          + (f" (+1 query)" if query_record else ""))
+          + (" (+1 query)" if query_record else ""))
     if found == 0:
         raise RuntimeError(
             "no homolog sequences acquired. Things to try: lower min_identity, "
@@ -565,6 +564,11 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str, l
 
 register(ToolDef(
     id="family_gene_pipeline",
+    category='Search & annotation',
+    packages=('biopython',),
+    citations=(
+        'Altschul SF et al. (1990) Basic local alignment search tool. J Mol Biol 215:403-410.',
+    ),
     label="Clade gene/sequence pipeline (gather → align)",
     description=(
         "Find a query's homolog across every member of a family/genus, then "

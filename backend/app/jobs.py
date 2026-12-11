@@ -20,14 +20,14 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.config import get_settings
-
 # arq enqueues by string name; the Postgres worker dispatches by the same name.
 # Keep these in sync with app.worker.WorkerSettings.functions.
 from app import worker as _worker
+from app.config import get_settings
 
 JOB_FUNCTIONS = {
     "fetch_taxon_recursive": _worker.fetch_taxon_recursive,
+    "fetch_taxon_bulk": _worker.fetch_taxon_bulk,
     "resync_species": _worker.resync_species,
     "resync_all_species": _worker.resync_all_species,
     "backfill_lineages": _worker.backfill_lineages,

@@ -25,17 +25,19 @@ import asyncio
 import hashlib
 import os
 import re
-import shutil
 import subprocess
 import tempfile
 from typing import Any
 
 from app.tools.annotate_gene import (
-    _has, _require, _read_project_file,
-    _tblastn_locate, _extract_region,
-    _parse_fasta_to_seq, _revcomp_dna, _translate_dna,
+    _extract_region,
+    _parse_fasta_to_seq,
+    _require,
+    _revcomp_dna,
+    _tblastn_locate,
+    _translate_dna,
 )
-from app.tools.registry import ToolDef, ParamDef, register
+from app.tools.registry import ParamDef, ToolDef, register
 
 
 def _sha256(data: bytes | str) -> str:
@@ -168,7 +170,9 @@ def _run_miniprot(query_protein_fasta: str, region_fasta: str) -> dict[str, Any]
 
 async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -> dict[str, Any]:
     from app.tools._naming import (
-        resolve_file_with_species, tool_output_name, species_short_code,
+        resolve_file_with_species,
+        species_short_code,
+        tool_output_name,
     )
 
     # Accept either a single id (back-compat) or a list. The frontend now uses
@@ -329,6 +333,12 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -
 
 register(ToolDef(
     id="annotate_gene_miniprot",
+    category='Search & annotation',
+    executables=('miniprot', 'samtools'),
+    packages=('biopython',),
+    citations=(
+        'Li H (2023) Protein-to-genome alignment with miniprot. Bioinformatics 39:btad014.',
+    ),
     label="Annotate gene (miniprot)",
     description=(
         "Project a protein from an annotated species onto one or more "

@@ -38,7 +38,7 @@ from typing import Any
 
 from app.files import store as filestore
 from app.supabase_client import service_client
-from app.tools.registry import ToolDef, ParamDef, register
+from app.tools.registry import ParamDef, ToolDef, register
 
 
 def _has(name: str) -> bool:
@@ -289,6 +289,13 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -
 
 register(ToolDef(
     id="hyphy_selection",
+    category='Conservation & selection',
+    executables=('hyphy',),
+    citations=(
+        'Kosakovsky Pond SL et al. (2020) HyPhy 2.5. Mol Biol Evol 37:295-299.',
+        'Kosakovsky Pond SL, Frost SDW (2005) Not so different after all: a comparison of methods for detecting amino acid sites under selection. Mol Biol Evol 22:1208-1222.',
+        'Murrell B et al. (2012) Detecting individual sites subject to episodic diversifying selection. PLoS Genet 8:e1002764.',
+    ),
     label="HyPhy selection (FEL / dN-dS)",
     description=(
         "Per-codon dN/dS analysis to identify sites under purifying "

@@ -142,10 +142,23 @@ def tool_output_name(
 
 # Known controlled vocabularies for inference / dropdowns.
 # Update as new gene targets are added to projects.
-KNOWN_GENES = {
-    "TP53", "SF3B1", "NOTCH1", "BRCA1", "BRCA2", "PTEN", "MYC", "KRAS",
-    "EGFR", "PIK3CA", "APC", "RB1", "VHL", "TP63", "TP73", "ATM", "TP53BP1",
+# Gene symbols recognised when a filename has no structured gene token. The regexes
+# above already accept any gene-like token, so this only helps the final heuristic
+# scan; extend it for your own projects with KNOWN_GENES="GENE1,GENE2" in .env.
+_DEFAULT_KNOWN_GENES = {
+    "TP53", "BRCA1", "BRCA2", "PTEN", "MYC", "KRAS", "EGFR", "ACTB", "GAPDH",
+    "COX1", "CYTB", "RBCL", "MATK", "ITS",
 }
+
+
+def _known_genes() -> set[str]:
+    from app.config import get_settings
+
+    extra = {g.strip().upper() for g in get_settings().known_genes.split(",") if g.strip()}
+    return _DEFAULT_KNOWN_GENES | extra
+
+
+KNOWN_GENES = _known_genes()
 KNOWN_KINDS = {
     "protein", "cds", "mrna", "region", "gff", "alignment",
     "tree", "genomic", "genbank", "structure",

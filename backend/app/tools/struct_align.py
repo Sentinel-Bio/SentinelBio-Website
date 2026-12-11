@@ -34,9 +34,8 @@ from typing import Any
 
 from app.files import store as filestore
 from app.supabase_client import service_client
-from app.tools.registry import ToolDef, ParamDef, register
 from app.tools import usalign as usalign_mod
-
+from app.tools.registry import ParamDef, ToolDef, register
 
 # Three-letter to one-letter codes; unknown residues are skipped during
 # sequence extraction so they don't pollute the alignment.
@@ -88,7 +87,7 @@ def _resolve_structure_files(file_ids: list[str], project_id: str) -> list[dict[
 
 def _structure_from_text(text: str, name: str) -> Any:
     """Parse a PDB or mmCIF text blob into a Bio.PDB Structure."""
-    from Bio.PDB import PDBParser, MMCIFParser
+    from Bio.PDB import MMCIFParser, PDBParser
 
     head = text.lstrip()[:4000]
     if head.startswith("data_") or "_atom_site." in head:
@@ -543,6 +542,13 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str, l
 
 register(ToolDef(
     id="struct_align",
+    category='Protein structure',
+    executables=('USalign|us-align|TMalign',),
+    packages=('biopython',),
+    citations=(
+        'Zhang C et al. (2022) US-align: universal structure alignments of proteins, nucleic acids, and macromolecular complexes. Nat Methods 19:1109-1115.',
+        'Cock PJA et al. (2009) Biopython. Bioinformatics 25:1422-1423.',
+    ),
     label="Structural alignment & superposition",
     description=(
         "Align 2+ protein structures (PDB/CIF) and superpose them. Default "

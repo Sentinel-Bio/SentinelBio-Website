@@ -19,10 +19,9 @@ from __future__ import annotations
 
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.supabase_client import service_client
-
 
 FLUSH_INTERVAL = 1.0   # seconds: max staleness of the logs column while running
 FLUSH_LINES = 25       # flush early once this many unflushed lines accrue
@@ -53,7 +52,7 @@ class JobLogger:
         are split so each physical line gets its own timestamp."""
         if self._closed:
             return
-        ts = datetime.now(timezone.utc).strftime("%H:%M:%S")
+        ts = datetime.now(UTC).strftime("%H:%M:%S")
         with self._lock:
             for raw in str(message).rstrip("\n").split("\n"):
                 self._lines.append(f"[{ts}] {raw}")
@@ -76,7 +75,7 @@ class JobLogger:
             self.log(f"[{pct}%] {message}")
         try:
             service_client().table("tool_runs").update(
-                {"progress": pct, "updated_at": datetime.now(timezone.utc).isoformat()}
+                {"progress": pct, "updated_at": datetime.now(UTC).isoformat()}
             ).eq("id", self.run_id).execute()
         except Exception as e:
             print(f"[joblog] progress update failed for {self.run_id}: {e}")
@@ -98,7 +97,7 @@ class JobLogger:
             self._last_flush = time.time()
         try:
             service_client().table("tool_runs").update(
-                {"logs": payload, "updated_at": datetime.now(timezone.utc).isoformat()}
+                {"logs": payload, "updated_at": datetime.now(UTC).isoformat()}
             ).eq("id", self.run_id).execute()
         except Exception as e:  # never let logging kill a job
             print(f"[joblog] flush failed for {self.run_id}: {e}")

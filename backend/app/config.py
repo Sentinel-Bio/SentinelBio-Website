@@ -1,6 +1,8 @@
 """Runtime configuration loaded from .env."""
+import tempfile
 from functools import lru_cache
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,6 +16,30 @@ class Settings(BaseSettings):
 
     redis_url: str = "redis://localhost:6379"
     cors_origins: str = "http://localhost:5173"
+
+    # Extra gene symbols for filename-based metadata inference (comma-separated).
+    known_genes: str = ""
+
+    # NCBI asks every Entrez client to identify itself; set a real contact address.
+    ncbi_email: str = "sentinel-bio@example.com"
+    # Optional: raises NCBI's rate limit from 3 to 10 requests/second.
+    ncbi_api_key: str | None = None
+
+    # Where project files (uploads, NCBI downloads, tool outputs) live on disk.
+    # Accepts the legacy SENTINEL_FILES_DIR name as well as FILES_DIR.
+    files_dir: str = Field(
+        default="./data/files",
+        validation_alias=AliasChoices("SENTINEL_FILES_DIR", "FILES_DIR"),
+    )
+    # The "tree pack": the whole tree of life as small static files (see app/taxpack), and the
+    # NCBI taxonomy dump it is built from. Both can be rebuilt, so neither is precious.
+    tree_pack_dir: str = "./data/treepack"
+    taxdump_dir: str = "./data/taxdump"
+    # Scratch space for multipart uploads that feed a tool run.
+    upload_dir: str = Field(
+        default_factory=tempfile.gettempdir,
+        validation_alias=AliasChoices("SENTINEL_UPLOAD_DIR", "UPLOAD_DIR"),
+    )
 
     # Job delivery backend for admin/taxon jobs (the `jobs` table).
     #   "postgres" → enqueue = just insert the row; a Postgres-polling worker

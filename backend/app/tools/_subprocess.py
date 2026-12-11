@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import subprocess
 import threading
-from typing import Callable
+from collections.abc import Callable
 
 
 def stream_subprocess(

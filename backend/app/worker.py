@@ -10,7 +10,7 @@ Jobs defined here:
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from app.config import get_settings
@@ -52,7 +52,7 @@ def _is_cancelled(job_id: str) -> bool:
     return False
 
 def _update_job(job_id: str, **fields: Any) -> None:
-    fields["updated_at"] = datetime.now(timezone.utc).isoformat()
+    fields["updated_at"] = datetime.now(UTC).isoformat()
     service_client().table("jobs").update(fields).eq("id", job_id).execute()
 
 
@@ -69,7 +69,7 @@ async def fetch_taxon_recursive(
     _update_job(
         job_id,
         status="running",
-        started_at=datetime.now(timezone.utc).isoformat(),
+        started_at=datetime.now(UTC).isoformat(),
         progress=0,
     )
 
@@ -86,7 +86,7 @@ async def fetch_taxon_recursive(
             _update_job(
                 job_id,
                 status="done",
-                finished_at=datetime.now(timezone.utc).isoformat(),
+                finished_at=datetime.now(UTC).isoformat(),
                 result=result,
                 progress=100,
             )
@@ -133,7 +133,7 @@ async def fetch_taxon_recursive(
         _update_job(
             job_id,
             status="done",
-            finished_at=datetime.now(timezone.utc).isoformat(),
+            finished_at=datetime.now(UTC).isoformat(),
             result=result,
             progress=100,
         )
@@ -147,9 +147,53 @@ async def fetch_taxon_recursive(
         _update_job(
             job_id,
             status="failed",
-            finished_at=datetime.now(timezone.utc).isoformat(),
+            finished_at=datetime.now(UTC).isoformat(),
             error=str(e),
         )
+        raise
+
+
+# ─── Job: bulk-fill a taxon (many taxa per NCBI request) ─────────────
+
+async def fetch_taxon_bulk(
+    ctx: dict[str, Any],
+    job_id: str,
+    root_taxid: int,
+    rank: str,
+    exclude_placeholders: bool,
+    max_new: int,
+) -> dict[str, Any]:
+    """Add every missing taxon of `rank` under `root_taxid`, in bulk (see app.bulk_import).
+
+    Much cheaper than `fetch_taxon_recursive` (~25 requests for 10,000 species instead of
+    ~40,000) but stores only identity + lineage; descriptions and images stay on demand.
+    """
+    from app.bulk_import import run_bulk_fetch
+    from app.sources.entrez import configure_entrez
+
+    _update_job(job_id, status="running", started_at=datetime.now(UTC).isoformat(), progress=0)
+    try:
+        configure_entrez()
+
+        def progress(done: int, total: int, stats: dict[str, Any]) -> None:
+            _update_job(job_id, progress=int(100 * done / max(total, 1)), result=stats)
+
+        result = await asyncio.to_thread(
+            run_bulk_fetch,
+            root_taxid,
+            rank=rank,
+            exclude_placeholders=exclude_placeholders,
+            max_new=max_new,
+            progress=progress,
+            should_stop=lambda: _is_cancelled(job_id),
+        )
+        if not result.get("cancelled"):
+            _update_job(
+                job_id, status="done", finished_at=datetime.now(UTC).isoformat(), result=result, progress=100
+            )
+        return result
+    except Exception as e:
+        _update_job(job_id, status="failed", finished_at=datetime.now(UTC).isoformat(), error=str(e))
         raise
 
 
@@ -159,7 +203,7 @@ async def resync_species(ctx: dict[str, Any], job_id: str, taxid: int) -> dict[s
     _update_job(
         job_id,
         status="running",
-        started_at=datetime.now(timezone.utc).isoformat(),
+        started_at=datetime.now(UTC).isoformat(),
     )
     try:
         row = await build_species_row(taxid)
@@ -171,7 +215,7 @@ async def resync_species(ctx: dict[str, Any], job_id: str, taxid: int) -> dict[s
         _update_job(
             job_id,
             status="done",
-            finished_at=datetime.now(timezone.utc).isoformat(),
+            finished_at=datetime.now(UTC).isoformat(),
             result=result,
             progress=100,
         )
@@ -180,7 +224,7 @@ async def resync_species(ctx: dict[str, Any], job_id: str, taxid: int) -> dict[s
         _update_job(
             job_id,
             status="failed",
-            finished_at=datetime.now(timezone.utc).isoformat(),
+            finished_at=datetime.now(UTC).isoformat(),
             error=str(e),
         )
         raise
@@ -192,7 +236,7 @@ async def resync_all_species(ctx: dict[str, Any], job_id: str) -> dict[str, Any]
     _update_job(
         job_id,
         status="running",
-        started_at=datetime.now(timezone.utc).isoformat(),
+        started_at=datetime.now(UTC).isoformat(),
         progress=0,
     )
     try:
@@ -210,7 +254,7 @@ async def resync_all_species(ctx: dict[str, Any], job_id: str) -> dict[str, Any]
             _update_job(
                 job_id,
                 status="done",
-                finished_at=datetime.now(timezone.utc).isoformat(),
+                finished_at=datetime.now(UTC).isoformat(),
                 result={"refreshed": 0, "failed": 0, "total": 0},
                 progress=100,
             )
@@ -245,7 +289,7 @@ async def resync_all_species(ctx: dict[str, Any], job_id: str) -> dict[str, Any]
         _update_job(
             job_id,
             status="done",
-            finished_at=datetime.now(timezone.utc).isoformat(),
+            finished_at=datetime.now(UTC).isoformat(),
             result=result,
             progress=100,
         )
@@ -254,7 +298,7 @@ async def resync_all_species(ctx: dict[str, Any], job_id: str) -> dict[str, Any]
         _update_job(
             job_id,
             status="failed",
-            finished_at=datetime.now(timezone.utc).isoformat(),
+            finished_at=datetime.now(UTC).isoformat(),
             error=str(e),
         )
         raise
@@ -266,7 +310,7 @@ async def backfill_lineages(ctx: dict[str, Any], job_id: str) -> dict[str, Any]:
     _update_job(
         job_id,
         status="running",
-        started_at=datetime.now(timezone.utc).isoformat(),
+        started_at=datetime.now(UTC).isoformat(),
         progress=0,
     )
     try:
@@ -290,7 +334,7 @@ async def backfill_lineages(ctx: dict[str, Any], job_id: str) -> dict[str, Any]:
             _invalidate_tree_cache()
             _update_job(
                 job_id, status="done", progress=100,
-                finished_at=datetime.now(timezone.utc).isoformat(),
+                finished_at=datetime.now(UTC).isoformat(),
                 result={"updated": 0, "total": 0, "skipped_already_done": len(species)},
             )
             return {"updated": 0, "total": 0}
@@ -308,7 +352,7 @@ async def backfill_lineages(ctx: dict[str, Any], job_id: str) -> dict[str, Any]:
                     client.table("species").update({
                         "data": existing_data,
                         "taxonomy": tax.get("taxonomy_map", sp.get("taxonomy") or {}),
-                        "updated_at": datetime.now(timezone.utc).isoformat(),
+                        "updated_at": datetime.now(UTC).isoformat(),
                     }).eq("id", sp["id"]).execute()
                     updated += 1
                 else:
@@ -329,14 +373,14 @@ async def backfill_lineages(ctx: dict[str, Any], job_id: str) -> dict[str, Any]:
         _invalidate_tree_cache()
         _update_job(
             job_id, status="done", progress=100,
-            finished_at=datetime.now(timezone.utc).isoformat(),
+            finished_at=datetime.now(UTC).isoformat(),
             result={"updated": updated, "failed": failed, "total": total},
         )
         return {"updated": updated, "failed": failed, "total": total}
     except Exception as e:
         _update_job(
             job_id, status="failed",
-            finished_at=datetime.now(timezone.utc).isoformat(),
+            finished_at=datetime.now(UTC).isoformat(),
             error=str(e),
         )
         raise
@@ -348,12 +392,13 @@ async def run_fastqc_job(
 ) -> dict[str, Any]:
     """Run FastQC on a base64-encoded FASTQ payload."""
     import base64
+
     from app.sources.fastqc import run_fastqc
 
     _update_job(
         job_id,
         status="running",
-        started_at=datetime.now(timezone.utc).isoformat(),
+        started_at=datetime.now(UTC).isoformat(),
         progress=10,
     )
     try:
@@ -362,7 +407,7 @@ async def run_fastqc_job(
         _update_job(
             job_id,
             status="done",
-            finished_at=datetime.now(timezone.utc).isoformat(),
+            finished_at=datetime.now(UTC).isoformat(),
             result={
                 "summary": result["summary"],
                 "stats": result["stats"],
@@ -377,7 +422,7 @@ async def run_fastqc_job(
         _update_job(
             job_id,
             status="failed",
-            finished_at=datetime.now(timezone.utc).isoformat(),
+            finished_at=datetime.now(UTC).isoformat(),
             error=str(e),
         )
         raise
@@ -396,7 +441,7 @@ class WorkerSettings(metaclass=_LazyRedisMeta):
     `uv run arq app.worker.WorkerSettings`. In the default Postgres mode this is
     never instantiated by arq; `redis_settings` is lazy so importing the module
     (e.g. via app.jobs) does not require arq installed."""
-    functions = [fetch_taxon_recursive, resync_species, resync_all_species, backfill_lineages, run_fastqc_job]
+    functions = [fetch_taxon_recursive, fetch_taxon_bulk, resync_species, resync_all_species, backfill_lineages, run_fastqc_job]
     job_timeout = 60 * 60 * 4  # 4h — recursive fetch of a big taxon can take hours
     max_jobs = 2               # keep NCBI happy; don't saturate
     max_tries = 1

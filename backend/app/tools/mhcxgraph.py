@@ -40,7 +40,7 @@ from typing import Any
 
 from app.files import store as filestore
 from app.supabase_client import service_client
-from app.tools.registry import ToolDef, ParamDef, register
+from app.tools.registry import ParamDef, ToolDef, register
 
 
 def _has(name: str) -> bool:
@@ -315,6 +315,8 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -
 
 register(ToolDef(
     id="mhcxgraph",
+    category='Protein structure',
+    executables=('MHCXGraph',),
     label="Structural conservation (MHCXGraph)",
     description=(
         "Find structurally conserved surface regions across multiple protein "

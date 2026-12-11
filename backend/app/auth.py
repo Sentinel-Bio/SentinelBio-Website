@@ -96,6 +96,10 @@ def try_user(authorization: Annotated[str | None, Header()] = None) -> AuthedUse
         return None
 
 
+RequireUser = Annotated[AuthedUser, Depends(verify_token)]
+OptionalUser = Annotated[AuthedUser | None, Depends(try_user)]
+
+
 async def is_admin(user: AuthedUser) -> bool:
     from app.supabase_client import service_client
     client = service_client()
@@ -109,6 +113,7 @@ async def is_admin(user: AuthedUser) -> bool:
     role = (result.data or {}).get("role")
     return role in ("admin", "super_admin")
 
+
 async def require_admin(user: RequireUser) -> AuthedUser:
     """Dependency that requires admin or super_admin role."""
     if not await is_admin(user):
@@ -117,5 +122,3 @@ async def require_admin(user: RequireUser) -> AuthedUser:
 
 
 RequireAdmin = Annotated[AuthedUser, Depends(require_admin)]
-RequireUser = Annotated[AuthedUser, Depends(verify_token)]
-OptionalUser = Annotated[AuthedUser | None, Depends(try_user)]

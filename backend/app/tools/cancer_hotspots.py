@@ -1,4 +1,10 @@
-"""Curated cancer mutation hotspot library.
+"""Curated cancer mutation hotspot library — an example *reference library* (domain pack).
+
+The platform itself is domain-agnostic; this tool shows how a curated, cited set of
+sites of interest is exposed so it can feed `mutation_map` / `domain_diversity`.
+Add a library for another field (resistance mutations, active-site residues,
+diagnostic SNPs, …) by following the same shape in a new tool module.
+
 
 Returns canonical hotspot lists for common tumour-suppressor and splicing
 genes, sourced from peer-reviewed literature (citations included). The
@@ -20,8 +26,7 @@ import asyncio
 import json
 from typing import Any
 
-from app.tools.registry import ToolDef, ParamDef, register
-
+from app.tools.registry import ParamDef, ToolDef, register
 
 HOTSPOT_LIBRARY: dict[str, dict[str, Any]] = {
     "TP53": {
@@ -193,6 +198,7 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -
 
 register(ToolDef(
     id="cancer_hotspots",
+    category='Reference libraries',
     label="Cancer hotspot library",
     description=(
         "Curated library of literature-attested cancer mutation hotspots for "

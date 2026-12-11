@@ -38,8 +38,7 @@ from xml.etree import ElementTree as ET
 
 from app.files import store as filestore
 from app.supabase_client import service_client
-from app.tools.registry import ToolDef, ParamDef, register
-
+from app.tools.registry import ParamDef, ToolDef, register
 
 # ─── Query resolution ───────────────────────────────────────────────
 
@@ -177,7 +176,7 @@ def _extract_region_fasta(subject_path: str, seq_id: str, start: int, end: int, 
     seq_buf: list[str] = []
     in_target = False
     consumed = 0
-    with open(subject_path, "r") as f:
+    with open(subject_path) as f:
         for line in f:
             if line.startswith(">"):
                 if in_target:
@@ -474,6 +473,13 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str, l
 
 register(ToolDef(
     id="blast",
+    category='Search & annotation',
+    executables=('samtools',),
+    packages=('biopython',),
+    citations=(
+        'Altschul SF et al. (1990) Basic local alignment search tool. J Mol Biol 215:403-410.',
+        'Camacho C et al. (2009) BLAST+: architecture and applications. BMC Bioinformatics 10:421.',
+    ),
     label="BLAST (search)",
     description=(
         "Find a sequence in a genome or NCBI database. Use 'local' mode "

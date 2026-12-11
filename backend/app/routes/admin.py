@@ -1,17 +1,17 @@
 """Admin endpoints — species edits, bulk taxon fetches, job queries."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
-from app.auth import RequireAdmin
-from app.supabase_client import service_client
-from app.sources import inaturalist, wikimedia
 from app import jobs as job_dispatch
-import re
+from app.auth import RequireAdmin
+from app.sources import inaturalist, wikimedia
+from app.supabase_client import service_client
+
 router = APIRouter(prefix="/admin", tags=["admin"])
 
 
@@ -77,7 +77,7 @@ async def admin_patch_species(
     patch_data = patch.model_dump(exclude_unset=True)
     if not patch_data:
         raise HTTPException(status_code=400, detail="empty_patch")
-    patch_data["updated_at"] = datetime.now(timezone.utc).isoformat()
+    patch_data["updated_at"] = datetime.now(UTC).isoformat()
 
     client = service_client()
     result = client.table("species").update(patch_data).eq("id", species_id).execute()
@@ -114,7 +114,7 @@ async def admin_resync_species(species_id: str, user: RequireAdmin) -> dict[str,
         raise HTTPException(status_code=404, detail="species_has_no_taxid")
     taxid = int(sp.data["ncbi_tax_id"])
 
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     job_row = {
         "kind": "resync_species",
         "status": "queued",
@@ -140,13 +140,43 @@ class RecursiveFetchRequest(BaseModel):
     max_species: int = Field(default=500, le=5000, gt=0)
 
 
+class BulkFetchRequest(BaseModel):
+    root_taxid: int = Field(gt=0)
+    rank: str = Field(default="species", pattern="^(class|order|family|genus|species|subspecies)$")
+    exclude_placeholders: bool = True
+    max_new: int = Field(default=20000, gt=0, le=100000)
+
+
+@router.post("/fetch-taxon-bulk")
+async def admin_fetch_taxon_bulk(
+    payload: BulkFetchRequest,
+    user: RequireAdmin,
+) -> dict[str, Any]:
+    """Queue a bulk fill of a taxon (e.g. 40674 = Mammalia): thousands of taxa per NCBI request."""
+    client = service_client()
+    job_row = {
+        "kind": "fetch_taxon_bulk",
+        "status": "queued",
+        "owner_id": user.id,
+        "params": payload.model_dump(),
+        "created_at": datetime.now(UTC).isoformat(),
+        "progress": 0,
+    }
+    job = client.table("jobs").insert(job_row).execute().data[0]
+    await job_dispatch.enqueue(
+        "fetch_taxon_bulk", job["id"], payload.root_taxid, payload.rank,
+        payload.exclude_placeholders, payload.max_new,
+    )
+    return job
+
+
 @router.post("/fetch-taxon")
 async def admin_fetch_taxon(
     payload: RecursiveFetchRequest,
     user: RequireAdmin,
 ) -> dict[str, Any]:
     client = service_client()
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     job_row = {
         "kind": "fetch_taxon",
         "status": "queued",
@@ -210,7 +240,7 @@ async def admin_cancel_job(job_id: str, user: RequireAdmin) -> dict[str, Any]:
     client.table("jobs").update({
         "status": "failed",
         "error": "cancelled_by_user",
-        "finished_at": datetime.now(timezone.utc).isoformat(),
+        "finished_at": datetime.now(UTC).isoformat(),
     }).eq("id", job_id).execute()
 
     return {"status": "cancel_requested"}
@@ -225,7 +255,7 @@ async def admin_me(user: RequireAdmin) -> dict[str, Any]:
 async def admin_resync_all(user: RequireAdmin) -> dict[str, Any]:
     """Queue a job that resyncs every species in the pool."""
     client = service_client()
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     job_row = {
         "kind": "resync_all",
         "status": "queued",
@@ -298,7 +328,7 @@ async def admin_fetch_gallery_candidates(
 async def admin_backfill_lineages(user: RequireAdmin) -> dict[str, Any]:
     """Queue a job to backfill taxid-rich lineages for all existing species."""
     client = service_client()
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     job_row = {
         "kind": "backfill_lineages",
         "status": "queued",

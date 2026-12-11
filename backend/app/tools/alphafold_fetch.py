@@ -20,7 +20,7 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
-from app.tools.registry import ToolDef, ParamDef, register
+from app.tools.registry import ParamDef, ToolDef, register
 
 
 def _uniprot_search_by_gene(gene_symbol: str, taxid: int) -> dict[str, Any] | None:
@@ -130,6 +130,10 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -
 
 register(ToolDef(
     id="alphafold_fetch",
+    category='Data retrieval',
+    citations=(
+        'Varadi M et al. (2022) AlphaFold Protein Structure Database. Nucleic Acids Res 50:D439-D444.',
+    ),
     label="AlphaFold DB fetch (structure)",
     description=(
         "Download a pre-computed protein structure from the AlphaFold Database. "

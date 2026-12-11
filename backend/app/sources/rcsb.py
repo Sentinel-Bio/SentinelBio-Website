@@ -1,9 +1,9 @@
 """RCSB PDB integration — structure search and metadata fetching."""
 from __future__ import annotations
 
-import httpx
 from typing import Any
 
+import httpx
 
 RCSB_SEARCH_URL = "https://search.rcsb.org/rcsbsearch/v2/query"
 RCSB_DATA_URL = "https://data.rcsb.org/rest/v1/core/entry"

@@ -7,7 +7,8 @@ from pathlib import Path
 from typing import Any
 
 from app.sources.fastqc import run_fastqc
-from app.tools.registry import ToolDef, ParamDef, register
+from app.tools.registry import ParamDef, ToolDef, register
+
 
 async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -> dict[str, Any]:
     upload_path = inputs.get("upload_path")
@@ -29,6 +30,11 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -
 
 register(ToolDef(
     id="fastqc",
+    category='Sequence QC & preparation',
+    executables=('fastqc',),
+    citations=(
+        'Andrews S (2010) FastQC: a quality control tool for high throughput sequence data. Babraham Bioinformatics.',
+    ),
     label="FastQC",
     description="Quality control for high-throughput sequence data. Pass / warn / fail per QC module.",
     input_kind="fastq_upload",

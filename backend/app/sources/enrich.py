@@ -1,11 +1,12 @@
 """Shared species enrichment — used by single-species fetch and bulk worker."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from app.sources import ncbi, wikipedia
 from app.sources.ncbi import fetch_assembly_count
+
 
 async def build_species_row(taxid: int) -> dict[str, Any] | None:
     """Fetch everything we know about a TaxID and return an upsert-ready row."""
@@ -87,5 +88,5 @@ async def build_species_row(taxid: int) -> dict[str, Any] | None:
         "taxonomy": tax.get("taxonomy_map", {}),
         "data": data,
         "image": image_obj,
-        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(UTC).isoformat(),
     }

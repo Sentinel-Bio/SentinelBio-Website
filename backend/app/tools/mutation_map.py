@@ -1,11 +1,11 @@
-"""Map mutation hotspots from a reference sequence onto every other sequence
+"""Map positions of interest from a reference sequence onto every other sequence
 in a multiple alignment.
 
-Use case: you have a list of cancer-relevant mutation positions in human
-TP53 (e.g. R175, R248, R273, R282) and want to know which residue sits at
-the corresponding position in Arctocephalus australis, Zalophus californianus,
-A. gazella, A. townsendi, etc. This tool resolves that mapping through the
-alignment columns, accounting for gaps.
+Use case: you have a list of functionally important positions in a reference
+protein (an example: human TP53 R175, R248, R273, R282; equally, active-site or
+resistance-associated residues) and want to know which residue sits at the
+corresponding position in every other species. This tool resolves that mapping
+through the alignment columns, accounting for gaps.
 
 Input:
   - An aligned FASTA (use the standard tool input — pick the MAFFT output)
@@ -37,8 +37,7 @@ import json
 import re
 from typing import Any
 
-from app.tools.registry import ToolDef, ParamDef, register
-
+from app.tools.registry import ParamDef, ToolDef, register
 
 # Matches "R175H", "R175", or "175" — case-insensitive on residues.
 _HOTSPOT_RE = re.compile(r"^([A-Za-z])?(\d+)([A-Za-z*]+)?$")
@@ -277,7 +276,7 @@ def _run_mutation_map(fasta_text: str, params: dict[str, Any], label: str) -> di
 
 
 async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -> dict[str, Any]:
-    from app.tools._inputs import get_input_text, get_input_metadata, build_output_label
+    from app.tools._inputs import build_output_label, get_input_metadata, get_input_text
     fasta_text = get_input_text(inputs, project_id)
     metadata = get_input_metadata(inputs, project_id)
     label = (
@@ -289,13 +288,14 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -
 
 register(ToolDef(
     id="mutation_map",
+    category='Conservation & selection',
     label="Mutation hotspot mapping",
     description=(
-        "Project a list of mutation positions from a reference sequence onto "
-        "every other sequence in an alignment. Useful for transferring known "
-        "cancer hotspots (e.g. human TP53 R175, R248, R273) onto orthologues "
-        "in non-model species. Pair with the cancer_hotspots tool for "
-        "literature-curated hotspot lists."
+        "Project a list of positions of interest (known mutations, active-site "
+        "residues, …) from a reference sequence onto every other sequence in an "
+        "alignment, correctly through gaps. Example: transfer human TP53 R175, "
+        "R248, R273 onto orthologues in non-model species. Reference libraries "
+        "such as cancer_hotspots emit ready-to-use lists."
     ),
     input_kind="aligned_fasta",
     params=[

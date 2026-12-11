@@ -5,9 +5,9 @@ in the reference sequence), this tool reports diversity statistics for each
 region: pairwise identity, number of polymorphic columns, number of singleton
 variants, fraction of fully-conserved columns, and Shannon entropy.
 
-Useful for the standard comparative-oncology claim that a domain (e.g. TP53
-DBD, SF3B1 HEAT repeats) is more conserved than its flanking regions —
-quantified with actual numbers instead of hand-waving.
+Useful for the standard comparative-genomics claim that a domain (e.g. a DNA-binding
+or catalytic domain) is more conserved than its flanking regions — quantified with
+actual numbers instead of hand-waving.
 
 The tool also reports statistics for the OUTSIDE_DOMAINS complement (every
 reference position not covered by any named region), giving an immediate
@@ -30,8 +30,7 @@ import math
 import re
 from typing import Any
 
-from app.tools.registry import ToolDef, ParamDef, register
-
+from app.tools.registry import ParamDef, ToolDef, register
 
 _REGION_RE = re.compile(r"^([^:]+):(\d+)-(\d+)$")
 
@@ -269,7 +268,7 @@ def _run_domain_diversity(fasta_text: str, params: dict[str, Any], label: str) -
 
 
 async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -> dict[str, Any]:
-    from app.tools._inputs import get_input_text, get_input_metadata, build_output_label
+    from app.tools._inputs import build_output_label, get_input_metadata, get_input_text
     fasta_text = get_input_text(inputs, project_id)
     metadata = get_input_metadata(inputs, project_id)
     label = (
@@ -281,14 +280,15 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -
 
 register(ToolDef(
     id="domain_diversity",
+    category='Conservation & selection',
     label="Region-wise diversity",
     description=(
         "Per-region diversity statistics (pairwise identity, polymorphic "
         "columns, Shannon entropy) within an alignment. Useful for quantifying "
-        "domain-vs-linker conservation (e.g. TP53 DBD vs the rest of the "
-        "protein, or SF3B1 HEAT repeats vs flanking regions). Pair with the "
-        "cancer_hotspots tool which emits ready-to-paste domain coordinate "
-        "strings."
+        "domain-vs-linker conservation (e.g. a catalytic domain vs the rest "
+        "of the protein). Coordinates are given on the reference sequence; "
+        "reference libraries such as cancer_hotspots emit ready-to-paste "
+        "region strings."
     ),
     input_kind="aligned_fasta",
     params=[

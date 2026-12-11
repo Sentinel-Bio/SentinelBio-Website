@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+
 def run_fastqc(fastq_bytes: bytes, filename: str, extra_args: str = "") -> dict[str, Any]:
     """Run FastQC on FASTQ bytes."""
     import shlex

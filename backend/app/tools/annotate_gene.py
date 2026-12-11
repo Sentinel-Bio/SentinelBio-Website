@@ -24,12 +24,11 @@ import re
 import shutil
 import subprocess
 import tempfile
-from pathlib import Path
 from typing import Any
 
 from app.files import store as filestore
 from app.supabase_client import service_client
-from app.tools.registry import ToolDef, ParamDef, register
+from app.tools.registry import ParamDef, ToolDef, register
 
 
 def _has(name: str) -> bool:
@@ -444,7 +443,9 @@ def _translate_dna(dna: str) -> str:
 
 async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -> dict[str, Any]:
     from app.tools._naming import (
-        resolve_file_with_species, tool_output_name, species_short_code,
+        resolve_file_with_species,
+        species_short_code,
+        tool_output_name,
     )
 
     # Accept either single id (back-compat) or list of ids.
@@ -584,6 +585,12 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -
 
 register(ToolDef(
     id="annotate_gene",
+    category='Search & annotation',
+    executables=('exonerate', 'samtools'),
+    packages=('biopython',),
+    citations=(
+        'Slater GSC, Birney E (2005) Automated generation of heuristics for biological sequence comparison. BMC Bioinformatics 6:31.',
+    ),
     label="Annotate gene (Exonerate)",
     description=(
         "Project a protein from an annotated species onto one or more "

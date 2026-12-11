@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from app.tools.registry import ToolDef, ParamDef, register
+from app.tools.registry import ParamDef, ToolDef, register
 
 
 def _run_cutadapt(input_path: str, params: dict[str, Any]) -> dict[str, Any]:
@@ -100,6 +100,11 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -
 
 register(ToolDef(
     id="cutadapt",
+    category='Sequence QC & preparation',
+    executables=('cutadapt',),
+    citations=(
+        'Martin M (2011) Cutadapt removes adapter sequences from high-throughput sequencing reads. EMBnet.journal 17:10-12.',
+    ),
     label="Cutadapt (trimming)",
     description="Quality + adapter trimming for sequencing reads.",
     input_kind="fastq_upload",

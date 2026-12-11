@@ -4,8 +4,8 @@ We search the Commons API for files tagged with the species name.
 """
 from __future__ import annotations
 
-from typing import Any
 import urllib.parse
+from typing import Any
 
 import httpx
 

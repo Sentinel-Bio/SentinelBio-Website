@@ -29,12 +29,9 @@ import os
 import re
 import shutil
 import subprocess
-import tempfile
-from pathlib import Path
 from typing import Any
 
-from app.tools.registry import ToolDef, ParamDef, register
-
+from app.tools.registry import ParamDef, ToolDef, register
 
 # ─── Region resolution ──────────────────────────────────────────────
 
@@ -55,8 +52,9 @@ def _resolve_gene_to_coords(gene_symbol: str, taxid: int) -> tuple[str, int, int
     """Find a gene's chromosome + coordinates via NCBI Entrez."""
     from Bio import Entrez
 
-    Entrez.email = "sentinel-bio@example.com"
-    Entrez.tool = "sentinel-bio"
+    from app.sources.entrez import configure_entrez
+
+    configure_entrez()
 
     # Find the gene ID.
     handle = Entrez.esearch(
@@ -137,7 +135,7 @@ def _extract_pure_python(fasta_path: str, seq_id: str, start: int, end: int) -> 
     seq_buf: list[str] = []
     in_target = False
     consumed = 0  # bases already iterated through within target
-    with open(fasta_path, "r") as f:
+    with open(fasta_path) as f:
         for line in f:
             if line.startswith(">"):
                 if in_target:
@@ -289,6 +287,12 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -
 
 register(ToolDef(
     id="region_extract",
+    category='Data retrieval',
+    executables=('samtools',),
+    packages=('biopython',),
+    citations=(
+        'Danecek P et al. (2021) Twelve years of SAMtools and BCFtools. GigaScience 10:giab008.',
+    ),
     label="Extract region (gene / coords)",
     description=(
         "Extract a gene region or coordinate range from a whole-genome FASTA. "

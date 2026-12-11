@@ -4,13 +4,12 @@ from __future__ import annotations
 import asyncio
 import os
 import shlex
-import subprocess
 import tempfile
 from pathlib import Path
 from typing import Any
 
-from app.tools.registry import ToolDef, ParamDef, register
 from app.tools._subprocess import stream_subprocess
+from app.tools.registry import ParamDef, ToolDef, register
 
 
 def _run_iqtree(fasta_text: str, params: dict[str, Any], label: str, log=None) -> dict[str, Any]:
@@ -118,7 +117,7 @@ def _run_iqtree(fasta_text: str, params: dict[str, Any], label: str, log=None) -
             pass
 
 async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str, log=None) -> dict[str, Any]:
-    from app.tools._inputs import get_input_text, get_input_metadata, build_output_label
+    from app.tools._inputs import build_output_label, get_input_metadata, get_input_text
     fasta_text = get_input_text(inputs, project_id)
     metadata = get_input_metadata(inputs, project_id)
     # Build a label like "iqtree_TP53_3species" — extension is added per output.
@@ -130,6 +129,11 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str, l
 
 register(ToolDef(
     id="iqtree",
+    category='Alignment & phylogeny',
+    executables=('iqtree2',),
+    citations=(
+        'Minh BQ et al. (2020) IQ-TREE 2: new models and efficient methods for phylogenetic inference. Mol Biol Evol 37:1530-1534.',
+    ),
     label="IQ-TREE (phylogeny)",
     description="Maximum-likelihood phylogenetic tree from an alignment. Auto model selection by default.",
     input_kind="aligned_fasta",

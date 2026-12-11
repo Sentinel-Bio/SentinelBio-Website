@@ -35,7 +35,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from app.tools.registry import ToolDef, ParamDef, register
+from app.tools.registry import ParamDef, ToolDef, register
 
 
 def _has(name: str) -> bool:
@@ -202,6 +202,11 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -
 
 register(ToolDef(
     id="colabfold",
+    category='Protein structure',
+    executables=('colabfold_batch',),
+    citations=(
+        'Mirdita M et al. (2022) ColabFold: making protein folding accessible to all. Nat Methods 19:679-682.',
+    ),
     label="Predict structure (ColabFold)",
     description=(
         "Run AlphaFold2 via ColabFold on a protein sequence. Local GPU. "

@@ -18,8 +18,7 @@ synthetic member row in the GET response so the UI can show "you + N others".
 """
 from __future__ import annotations
 
-import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
@@ -29,12 +28,11 @@ from app.access import require_project_access
 from app.auth import RequireUser
 from app.supabase_client import service_client
 
-
 router = APIRouter(prefix="/projects", tags=["members"])
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 class InviteRequest(BaseModel):

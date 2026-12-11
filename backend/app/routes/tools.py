@@ -1,26 +1,27 @@
 """Tool runs — list available tools, submit runs, fetch results."""
 from __future__ import annotations
 
-import os 
+import json
+import os
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel
 
+from app.access import project_for
 from app.auth import RequireUser
+from app.config import get_settings
 from app.supabase_client import service_client
-from app.tools.registry import list_tools, get_tool
-
-from fastapi import UploadFile, File, Form
-
+from app.tools.registry import get_tool, list_tools
 
 router = APIRouter(prefix="/projects", tags=["tools"])
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
+
 
 class ToolRunCreate(BaseModel):
     tool: str
@@ -37,17 +38,9 @@ async def create_run(
         raise HTTPException(status_code=400, detail=f"unknown_tool: {payload.tool}")
 
     client = service_client()
-    project = (
-        client.table("projects").select("id, owner_id")
-        .eq("slug", slug).maybe_single().execute()
-    )
-    if not project or not project.data:
-        raise HTTPException(status_code=404, detail="project_not_found")
-    if project.data["owner_id"] != user.id:
-        raise HTTPException(status_code=403, detail="not_owner")
-
+    project = project_for(slug, user, "edit")
     row = {
-        "project_id": project.data["id"],
+        "project_id": project["id"],
         "owner_id": user.id,
         "tool": payload.tool,
         "label": payload.label,
@@ -75,18 +68,10 @@ async def retry_run(slug: str, run_id: str, user: RequireUser) -> dict[str, Any]
     the upload case and offers edit-and-retry instead.
     """
     client = service_client()
-    project = (
-        client.table("projects").select("id, owner_id")
-        .eq("slug", slug).maybe_single().execute()
-    )
-    if not project or not project.data:
-        raise HTTPException(status_code=404, detail="project_not_found")
-    if project.data["owner_id"] != user.id:
-        raise HTTPException(status_code=403, detail="not_owner")
-
+    project = project_for(slug, user, "edit")
     orig = (
         client.table("tool_runs").select("*")
-        .eq("id", run_id).eq("project_id", project.data["id"])
+        .eq("id", run_id).eq("project_id", project["id"])
         .maybe_single().execute()
     )
     if not orig or not orig.data:
@@ -95,7 +80,7 @@ async def retry_run(slug: str, run_id: str, user: RequireUser) -> dict[str, Any]
 
     base_label = src.get("label") or src["tool"]
     row = {
-        "project_id": project.data["id"],
+        "project_id": project["id"],
         "owner_id": user.id,
         "tool": src["tool"],
         "label": f"{base_label} (retry)",
@@ -120,18 +105,11 @@ async def get_registry() -> list[dict[str, Any]]:
 @router.get("/{slug}/runs")
 async def list_runs(slug: str, user: RequireUser) -> list[dict[str, Any]]:
     client = service_client()
-    project = (
-        client.table("projects").select("id, owner_id, visibility")
-        .eq("slug", slug).maybe_single().execute()
-    )
-    if not project or not project.data:
-        raise HTTPException(status_code=404, detail="project_not_found")
-    if project.data["visibility"] == "private" and project.data["owner_id"] != user.id:
-        raise HTTPException(status_code=403, detail="private")
+    project = project_for(slug, user, "read")
 
     result = (
         client.table("tool_runs").select("*")
-        .eq("project_id", project.data["id"])
+        .eq("project_id", project["id"])
         .order("created_at", desc=True)
         .execute()
     )
@@ -141,18 +119,11 @@ async def list_runs(slug: str, user: RequireUser) -> list[dict[str, Any]]:
 @router.get("/{slug}/runs/{run_id}")
 async def get_run(slug: str, run_id: str, user: RequireUser) -> dict[str, Any]:
     client = service_client()
-    project = (
-        client.table("projects").select("id, owner_id, visibility")
-        .eq("slug", slug).maybe_single().execute()
-    )
-    if not project or not project.data:
-        raise HTTPException(status_code=404, detail="project_not_found")
-    if project.data["visibility"] == "private" and project.data["owner_id"] != user.id:
-        raise HTTPException(status_code=403, detail="private")
+    project = project_for(slug, user, "read")
 
     result = (
         client.table("tool_runs").select("*")
-        .eq("id", run_id).eq("project_id", project.data["id"])
+        .eq("id", run_id).eq("project_id", project["id"])
         .maybe_single().execute()
     )
     if not result or not result.data:
@@ -173,23 +144,13 @@ async def rename_run(
     if len(new_label) > 200:
         raise HTTPException(status_code=400, detail="label_too_long")
 
-    from app.access import can_edit_project_sync
-
     client = service_client()
-    project = (
-        client.table("projects").select("id, owner_id")
-        .eq("slug", slug).maybe_single().execute()
-    )
-    if not project or not project.data:
-        raise HTTPException(status_code=404, detail="project_not_found")
-    if not can_edit_project_sync(project.data, user.id):
-        raise HTTPException(status_code=403, detail="access_denied")
-
+    project = project_for(slug, user, "edit")
     run_check = (
         client.table("tool_runs")
         .select("id")
         .eq("id", run_id)
-        .eq("project_id", project.data["id"])
+        .eq("project_id", project["id"])
         .maybe_single().execute()
     )
     if not run_check or not run_check.data:
@@ -208,20 +169,10 @@ async def rename_run(
 
 @router.delete("/{slug}/runs/{run_id}")
 async def delete_run(slug: str, run_id: str, user: RequireUser) -> dict[str, str]:
-    from app.access import can_edit_project_sync
     client = service_client()
-    project = (
-        client.table("projects").select("id, owner_id")
-        .eq("slug", slug).maybe_single().execute()
-    )
-    if not project or not project.data:
-        raise HTTPException(status_code=404, detail="project_not_found")
-    if not can_edit_project_sync(project.data, user.id):
-        raise HTTPException(status_code=403, detail="access_denied")
-    client.table("tool_runs").delete().eq("id", run_id).eq("project_id", project.data["id"]).execute()
+    project = project_for(slug, user, "edit")
+    client.table("tool_runs").delete().eq("id", run_id).eq("project_id", project["id"]).execute()
     return {"status": "deleted"}
-
-UPLOAD_SCRATCH = os.environ.get("SENTINEL_UPLOAD_DIR", tempfile.gettempdir())
 
 @router.post("/{slug}/runs/upload")
 async def create_run_with_upload(
@@ -236,24 +187,17 @@ async def create_run_with_upload(
     if not get_tool(tool):
         raise HTTPException(status_code=400, detail=f"unknown_tool: {tool}")
 
-    import json
     try:
         params = json.loads(params_json) if params_json else {}
     except Exception:
-        raise HTTPException(status_code=400, detail="invalid params_json")
+        raise HTTPException(status_code=400, detail="invalid params_json") from None
 
     client = service_client()
-    project = (
-        client.table("projects").select("id, owner_id")
-        .eq("slug", slug).maybe_single().execute()
-    )
-    if not project or not project.data:
-        raise HTTPException(status_code=404, detail="project_not_found")
-    if project.data["owner_id"] != user.id:
-        raise HTTPException(status_code=403, detail="not_owner")
-
+    project = project_for(slug, user, "edit")
     safe_name = "".join(c for c in (file.filename or "input") if c.isalnum() or c in "._-")
-    fd, tmp_path = tempfile.mkstemp(prefix="sentinel_upload_", suffix=f"_{safe_name}", dir=UPLOAD_SCRATCH)
+    fd, tmp_path = tempfile.mkstemp(
+        prefix="sentinel_upload_", suffix=f"_{safe_name}", dir=get_settings().upload_dir
+    )
     with os.fdopen(fd, "wb") as out:
         while chunk := await file.read(1024 * 1024):
             out.write(chunk)
@@ -266,7 +210,7 @@ async def create_run_with_upload(
         inputs["species_id"] = species_id
 
     row = {
-        "project_id": project.data["id"],
+        "project_id": project["id"],
         "owner_id": user.id,
         "tool": tool,
         "label": label,

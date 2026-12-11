@@ -6,10 +6,9 @@
 from __future__ import annotations
 
 import asyncio
-import io
 from typing import Any
 
-from app.tools.registry import ToolDef, ParamDef, register
+from app.tools.registry import ToolDef, register
 
 
 def _compute_stats(fasta_text: str) -> dict[str, Any]:
@@ -37,7 +36,7 @@ def _compute_stats(fasta_text: str) -> dict[str, Any]:
     # Number of segregating sites
     try:
         S = popgenstat.num_segregating_sites(char_mat)
-    except Exception as e:
+    except Exception:
         S = None
 
     # Nucleotide diversity (π)
@@ -92,6 +91,11 @@ async def run(inputs: dict[str, Any], params: dict[str, Any], project_id: str) -
 
 register(ToolDef(
     id="popstats",
+    category='Alignment & phylogeny',
+    packages=('dendropy',),
+    citations=(
+        'Sukumaran J, Holder MT (2010) DendroPy: a Python library for phylogenetic computing. Bioinformatics 26:1569-1571.',
+    ),
     label="Population stats (DendroPy)",
     description="π (nucleotide diversity), S (segregating sites), Tajima's D, pairwise p-distances.",
     input_kind="aligned_fasta",
