@@ -1,0 +1,55 @@
+# Single front door for Sentinel Bio: ONE origin. Upstreams (API, web) stay on loopback.
+#
+#   browser ──▶ (LAN / tunnel / port-forward) ──▶ Caddy :8080 ────┬─▶ /api/*      → FastAPI   :8000
+#                                                                   └─▶ everything  → SvelteKit :4173
+#
+# Access control. ALLOWED_IPS = space-separated list, e.g. "192.168.15.3 186.249.222.1";
+# ALLOWED_IPS_RE = the same list as a regex alternation, e.g. 192\.168\.15\.3|186\.249\.222\.1
+# (scripts/site.sh derives it for you):
+#   • direct / port-forwarded connection → the real client IP must be in ALLOWED_IPS
+#   • through a Cloudflare tunnel        → cloudflared connects from loopback, so the
+#     client IP is read from CF-Connecting-IP. That header is ONLY trusted when the
+#     connection itself comes from loopback; a header forged by a remote client over
+#     a port-forward is ignored (its connection is not from loopback).
+# Everything else gets 403. The application's own login still applies on top.
+{
+	admin off
+	auto_https off
+}
+
+(app) {
+	# Supabase (auth + REST) on the same origin, so the browser needs one URL only.
+	handle_path /supabase/* {
+		reverse_proxy 127.0.0.1:54321
+	}
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8000
+	}
+	handle {
+		reverse_proxy 127.0.0.1:4173
+	}
+}
+
+http://:8080 {
+	@direct client_ip {$ALLOWED_IPS}
+	@tunnel {
+		client_ip 127.0.0.1 ::1
+		header_regexp Cf-Connecting-Ip `^({$ALLOWED_IPS_RE})$`
+	}
+	handle @direct {
+		import app
+	}
+	handle @tunnel {
+		import app
+	}
+	handle {
+		respond "Forbidden" 403
+	}
+}
+
+# For SSH port-forwarding (ssh -L 8081:127.0.0.1:8081 ...). Loopback only, so it is reachable
+# solely by processes on this machine, which includes sshd's forwarded connections.
+http://127.0.0.1:8081 {
+	bind 127.0.0.1
+	import app
+}

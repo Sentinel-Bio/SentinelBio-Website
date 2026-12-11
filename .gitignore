@@ -10,3 +10,8 @@ dist/
 build/
 .svelte-kit/
 .vite/
+
+# Keep the committed templates even though the patterns above ignore .env.*
+!.env.example
+!**/.env.example
+.run/
