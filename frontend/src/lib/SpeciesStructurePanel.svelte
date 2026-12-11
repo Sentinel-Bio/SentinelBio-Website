@@ -9,9 +9,9 @@
   interface Props {
     projectSlug: string;
     species: ProjectSpecies;
-    isOwner: boolean;
+    canEdit: boolean;
   }
-  let { projectSlug, species, isOwner }: Props = $props();
+  let { projectSlug, species, canEdit }: Props = $props();
 
   // RCSB-by-pdb-id refs are stored in project_species.structure_refs (jsonb).
   let refs = $state<StructureRef[]>([...(species._structure_refs ?? [])]);
@@ -163,14 +163,14 @@
 <div class="structure-panel">
   <div class="structure-head">
     <span class="mono dim">Structures ({refs.length + uploadedFiles.length})</span>
-    {#if isOwner}
+    {#if canEdit}
       <button class="upload-btn" onclick={() => (showPanel = !showPanel)}>
         {showPanel ? 'Close' : '+ Add'}
       </button>
     {/if}
   </div>
 
-  {#if showPanel && isOwner}
+  {#if showPanel && canEdit}
     <div class="add-section">
       <div class="add-row">
         <input
@@ -230,7 +230,7 @@
           </div>
           <div class="struct-actions">
             <button class="mini" onclick={() => viewRcsb(ref)}>View</button>
-            {#if isOwner}
+            {#if canEdit}
               <button class="mini danger" onclick={() => removeRcsbRef(ref)}>×</button>
             {/if}
           </div>
@@ -245,7 +245,7 @@
           <div class="struct-actions">
             <button class="mini" onclick={() => viewFile(f)}>View</button>
             <button class="mini" onclick={() => downloadProjectFile(projectSlug, f)}>↓</button>
-            {#if isOwner}
+            {#if canEdit}
               <button class="mini danger" onclick={() => removeUploadedFile(f)}>×</button>
             {/if}
           </div>
@@ -295,12 +295,14 @@
     border: 1px solid var(--border);
     color: var(--fg);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.78rem;
   }
   .fetch-btn, .upload-btn {
     padding: 0.25rem 0.7rem;
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     font-family: var(--font-mono);
+    font-weight: 500;
     background: transparent;
     border: 1px solid var(--border-strong);
     color: var(--fg-muted);
@@ -320,7 +322,7 @@
   }
   .result-row .accent { color: var(--accent); font-weight: 500; }
   .result-row .title { font-size: 0.8rem; }
-  .result-row .small { font-size: 0.62rem; }
+  .result-row .small { font-size: 0.76rem; }
 
   .struct-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.3rem; }
   .struct-row {
@@ -336,7 +338,7 @@
 
   .mini {
     padding: 0.12rem 0.45rem;
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     background: transparent;
     border: 1px solid var(--border);
     color: var(--fg-muted);
@@ -344,8 +346,9 @@
   .mini:hover { color: var(--accent); border-color: var(--accent); }
   .mini.danger:hover { color: #c93535; border-color: #c93535; }
 
-  .small { font-size: 0.62rem; }
-  .mono { font-family: var(--font-mono); }
+  .small { font-size: 0.76rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
   .dim { color: var(--fg-dim); }
   .error { color: #c93535; font-size: 0.78rem; margin: 0.3rem 0 0; }
 

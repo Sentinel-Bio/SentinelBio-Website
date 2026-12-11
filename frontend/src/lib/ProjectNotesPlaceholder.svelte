@@ -20,7 +20,8 @@
   }
   h3 {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.22em;
     color: var(--fg-dim);

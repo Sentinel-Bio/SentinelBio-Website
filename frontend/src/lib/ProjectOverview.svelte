@@ -13,10 +13,13 @@
 
   interface Props {
     project: Project;
+    /** Project owner: scaffold/rename/delete/members. */
     isOwner: boolean;
+    /** Owner or editor: species, files, tools. */
+    canEdit: boolean;
     currentUserId?: string | null;
   }
-  let { project, isOwner, currentUserId = null }: Props = $props();
+  let { project, isOwner, canEdit, currentUserId = null }: Props = $props();
 
   // Editable state snapshots.
   let editingScaffold = $state(false);
@@ -27,6 +30,18 @@
 
   let saving = $state(false);
   let error = $state<string | null>(null);
+
+  // How the species list looks: 'full' cards (role, FASTA, structures) or a 'compact' list of
+  // scientific names, each with an arrow that opens the same card. Remembered per browser.
+  type ListMode = 'compact' | 'full';
+  let listMode = $state<ListMode>(
+    (typeof localStorage !== 'undefined' && localStorage.getItem('species-list-mode') === 'compact') ? 'compact' : 'full'
+  );
+  let openRows = $state<Record<string, boolean>>({});
+  function setListMode(m: ListMode) {
+    listMode = m;
+    try { localStorage.setItem('species-list-mode', m); } catch { /* private mode */ }
+  }
 
   // Species add panel.
   let showAddPanel = $state(false);
@@ -209,7 +224,13 @@
   <section class="species-col">
     <div class="section-head">
       <h3 class="section-title">Species & roles ({project.species?.length ?? 0})</h3>
-      {#if isOwner}
+      <div class="view-switch" role="group" aria-label="Species list layout">
+        <button type="button" class:on={listMode === 'compact'} aria-pressed={listMode === 'compact'}
+          onclick={() => setListMode('compact')}>Compact</button>
+        <button type="button" class:on={listMode === 'full'} aria-pressed={listMode === 'full'}
+          onclick={() => setListMode('full')}>Full</button>
+      </div>
+      {#if canEdit}
         <button onclick={() => {
           showAddPanel = !showAddPanel;
           if (showAddPanel && searchResults.length === 0) searchSpecies();
@@ -221,6 +242,7 @@
 
     {#if showAddPanel}
       <div class="add-panel">
+        <button type="button" class="panel-x" aria-label="Close the species list" onclick={() => (showAddPanel = false)}>×</button>
         <div style="display: flex; gap: 0.5rem;">
           <input
             bind:value={searchQuery}
@@ -253,8 +275,17 @@
     {/if}
 
     <div class="species-list">
-      {#each project.species ?? [] as s}
-        <div class="species-card">
+      {#each project.species ?? [] as s (s.id)}
+        {#if listMode === 'compact'}
+          <div class="compact-row">
+            <button type="button" class="chev" aria-expanded={!!openRows[s.id]}
+              aria-label={openRows[s.id] ? 'Hide details' : 'Show details'}
+              onclick={() => (openRows[s.id] = !openRows[s.id])}>{openRows[s.id] ? '▾' : '▸'}</button>
+            <a class="sci" href="/species/{s.ncbi_tax_id}/{slugify(s.scientific_name)}">{s.scientific_name}</a>
+          </div>
+        {/if}
+        {#if listMode === 'full' || openRows[s.id]}
+        <div class="species-card" class:nested={listMode === 'compact'}>
           <a class="species-link" href="/species/{s.ncbi_tax_id}/{slugify(s.scientific_name)}">
             <div class="thumb">
               {#if s.image?.url}<img src={s.image.url} alt="" loading="lazy" />{/if}
@@ -267,7 +298,7 @@
           </a>
           <div class="role-line">
         <span class="role-label mono">role</span>
-        {#if isOwner}
+        {#if canEdit}
           <RoleSelector
             value={s._role ?? 'primary'}
             options={ROLE_OPTIONS}
@@ -276,21 +307,22 @@
         {:else}
           <span class="role-static">{s._role ?? 'primary'}</span>
         {/if}
-        {#if isOwner}
+        {#if canEdit}
           <button class="mini" onclick={() => removeSp(s)} title="Remove">×</button>
         {/if}
       </div>
           <SpeciesFastaPanel
             projectSlug={project.slug}
             species={s as ProjectSpecies}
-            {isOwner}
+            {canEdit}
           />
           <SpeciesStructurePanel
             projectSlug={project.slug}
             species={s as ProjectSpecies}
-            {isOwner}
+            {canEdit}
           />
         </div>
+        {/if}
       {:else}
         <p class="dim">No species yet. Add the organisms you're studying.</p>
       {/each}
@@ -318,9 +350,16 @@
     padding-bottom: 0.5rem;
     border-bottom: 1px solid var(--border);
   }
+  .add-panel { position: relative; }
+  .panel-x {
+    position: absolute; top: 0.25rem; right: 0.25rem; width: 1.8rem; height: 1.8rem; padding: 0;
+    font-size: 1.2rem; line-height: 1; letter-spacing: 0; text-transform: none; border-color: transparent; background: transparent;
+  }
   .section-title {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--fg);
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.22em;
     color: var(--fg-dim);
@@ -330,7 +369,7 @@
   .subsection { margin-bottom: 1.5rem; }
   .label {
     display: block;
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.18em;
     color: var(--fg-dim);
@@ -350,7 +389,8 @@
   .field { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
   .field label {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.16em;
     color: var(--fg-dim);
@@ -391,7 +431,8 @@
     border: 1px solid var(--border-strong);
     color: var(--fg-muted);
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: lowercase;
   }
   .opt.active {
@@ -416,6 +457,7 @@
     border: 1px solid var(--border-strong);
     color: var(--fg);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.85rem;
   }
   .results { margin-top: 0.75rem; max-height: 280px; overflow-y: auto; }
@@ -433,9 +475,22 @@
     border: 1px solid var(--border-strong);
     color: var(--fg);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.78rem;
   }
 
+  .view-switch { display: inline-flex; margin-left: auto; margin-right: 0.6rem; }
+  .view-switch button {
+    padding: 0.2rem 0.6rem; font-size: 0.78rem; background: transparent;
+    border: 1px solid var(--border-strong); color: var(--fg-muted); cursor: pointer;
+  }
+  .view-switch button + button { border-left: none; }
+  .view-switch button.on { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+  .compact-row { display: flex; align-items: center; gap: 0.4rem; padding: 0.15rem 0; }
+  .compact-row .sci { text-decoration: none; }
+  .compact-row .sci:hover { color: var(--accent); }
+  .chev { background: none; border: none; cursor: pointer; color: var(--fg-muted); font-size: 0.95rem; width: 1.5rem; }
+  .species-card.nested { margin: 0 0 0.4rem 1.9rem; }
   .species-list { display: flex; flex-direction: column; gap: 0.6rem; }
   .species-card {
     background: var(--bg-raised);
@@ -469,7 +524,7 @@
     border-top: 1px dashed var(--border);
   }
   .role-label {
-    font-size: 0.65rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.16em;
     color: var(--fg-dim);
@@ -481,6 +536,7 @@
     border: 1px solid var(--border);
     color: var(--accent);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.8rem;
   }
   .role-input:focus {
@@ -490,6 +546,7 @@
   .role-static {
     flex: 1;
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.8rem;
     color: var(--accent);
   }
@@ -499,7 +556,8 @@
     border: 1px solid var(--border);
   }
 
-  .mono { font-family: var(--font-mono); font-size: 0.72rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; font-size: 0.76rem; }
   .dim { color: var(--fg-dim); }
 
   .folder-row {

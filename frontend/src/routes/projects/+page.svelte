@@ -2,11 +2,12 @@
   import { goto } from '$app/navigation';
   import ThemeToggle from '$lib/ThemeToggle.svelte';
   import SiteHeader from '$lib/SiteHeader.svelte';
-  import { listProjects, type Project } from '$lib/api';
+  import { listProjects, updateProject, type Project } from '$lib/api';
+  import PinButton from '$lib/PinButton.svelte';
 
   let { data } = $props();
 
-  let projects = $state<project[]>([]);
+  let projects = $state<Project[]>([]);
   let loading = $state(true);
   let error = $state<string | null>(null);
 
@@ -22,6 +23,17 @@
   const publicOnes = $derived(
     projects.filter((c) => c.owner_id !== data.user?.id)
   );
+
+  async function togglePin(c: Project) {
+    const next = !c.pinned;
+    c.pinned = next; // optimistic
+    try {
+      await updateProject(c.slug, { pinned: next });
+    } catch (e) {
+      c.pinned = !next;
+      error = e instanceof Error ? e.message : 'could not update the pin';
+    }
+  }
 
   function formatDate(iso: string) {
     return new Date(iso).toLocaleDateString();
@@ -53,17 +65,20 @@
           <p class="dim">You haven't created any projects yet.</p>
         {:else}
           <div class="grid">
-            {#each ownedByMe as c}
-              <a class="card" href="/projects/{c.slug}">
-                <div class="card-head">
-                  <span class="vis mono">{c.visibility}</span>
-                  <span class="dim mono">{formatDate(c.updated_at)}</span>
-                </div>
-                <div class="card-title">{c.name}</div>
-                {#if c.description}
-                  <p class="card-desc">{c.description}</p>
-                {/if}
-              </a>
+            {#each ownedByMe as c (c.id)}
+              <div class="card-wrap">
+                <a class="card" href="/projects/{c.slug}">
+                  <div class="card-head">
+                    <span class="vis mono">{c.visibility}</span>
+                    <span class="dim mono">{formatDate(c.updated_at)}</span>
+                  </div>
+                  <div class="card-title">{c.name}</div>
+                  {#if c.description}
+                    <p class="card-desc">{c.description}</p>
+                  {/if}
+                </a>
+                <div class="pin-slot"><PinButton pinned={!!c.pinned} onToggle={() => togglePin(c)} /></div>
+              </div>
             {/each}
           </div>
         {/if}
@@ -98,7 +113,8 @@
 
   .section-heading {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.22em;
     color: var(--fg-dim);
@@ -112,8 +128,11 @@
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 1rem;
   }
+  .card-wrap { position: relative; }
+  .pin-slot { position: absolute; right: 0.6rem; bottom: 0.6rem; }
   .card {
     display: block;
+    height: 100%;
     padding: 1.25rem;
     background: var(--bg-raised);
     border: 1px solid var(--border);
@@ -128,7 +147,7 @@
   }
   .vis {
     text-transform: uppercase;
-    font-size: 0.65rem;
+    font-size: 0.76rem;
     letter-spacing: 0.15em;
     color: var(--accent);
   }
@@ -150,6 +169,7 @@
   }
 
   .error { color: #c93535; font-size: 0.82rem; }
-  .mono { font-family: var(--font-mono); font-size: 0.72rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; font-size: 0.76rem; }
   .dim { color: var(--fg-dim); }
 </style>

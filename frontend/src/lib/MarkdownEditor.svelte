@@ -124,6 +124,7 @@
     border: 1px solid transparent;
     color: var(--fg-muted);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.82rem;
     cursor: pointer;
     transition: all 0.15s;
@@ -136,7 +137,7 @@
     background: var(--accent-dim);
   }
   .md-toolbar button:disabled { opacity: 0.5; cursor: not-allowed; }
-  .md-toolbar code { font-size: 0.72rem; }
+  .md-toolbar code { font-size: 0.76rem; }
   .spacer { flex: 1; }
 
   .md-panes {
@@ -153,6 +154,7 @@
     border: none;
     padding: 1rem;
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.88rem;
     line-height: 1.65;
     background: var(--bg-inset);
@@ -186,6 +188,7 @@
     background: var(--bg-inset);
     padding: 0.15em 0.4em;
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.88em;
   }
   .md-preview :global(pre) {

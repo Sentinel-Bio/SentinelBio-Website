@@ -567,7 +567,8 @@ for (const n of renderNodes) {
     background: transparent !important;
     border: none !important;
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.18em;
     text-align: center;

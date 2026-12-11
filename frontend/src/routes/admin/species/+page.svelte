@@ -4,7 +4,7 @@
   import SpeciesFilters from '$lib/SpeciesFilters.svelte';
   import {
     adminListSpecies, adminPatchSpecies, adminDeleteSpecies,
-    adminResyncSpecies, adminResyncAllSpecies, type Species
+    adminResyncSpecies, adminResyncAllSpecies, type Species, type SpeciesFilters as FilterValues
   } from '$lib/api';
 
   let { data } = $props();
@@ -16,19 +16,7 @@
     scientific_name: '', common_name: '', rank: '', needs_review: false
   });
 
-  type Filters = {
-    query: string;
-    rank: string;
-    needs_review: boolean | null;
-    only_with_taxid: boolean;
-  };
-
-  let filters = $state<Filters>({
-    query: '',
-    rank: '',
-    needs_review: null,
-    only_with_taxid: false
-  });
+  let filters = $state<FilterValues>({ q: '', rank: '' });
 
   async function load() {
     loading = true;
@@ -151,6 +139,7 @@
     border: 1px solid var(--border-strong);
     color: var(--fg);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.85rem;
   }
 
@@ -158,7 +147,8 @@
   thead th {
     text-align: left;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.18em;
     color: var(--fg-dim);
@@ -181,10 +171,11 @@
   }
   .sci { font-family: var(--font-display); font-style: italic; }
   .actions-cell { display: flex; gap: 0.3rem; justify-content: flex-end; }
-  .actions-cell button { padding: 0.35rem 0.7rem; font-size: 0.72rem; }
+  .actions-cell button { padding: 0.35rem 0.7rem; font-size: 0.76rem; }
   .check { display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; }
   button.danger:hover { border-color: #c93535; color: #c93535; background: transparent; }
-  .mono { font-family: var(--font-mono); font-size: 0.72rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; font-size: 0.76rem; }
   .dim { color: var(--fg-dim); }
 
   button.danger-soft {
@@ -199,8 +190,9 @@
 .btn-link {
     display: inline-block;
     padding: 0.35rem 0.7rem;
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     font-family: var(--font-mono);
+    font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     border: 1px solid var(--border-strong);

@@ -144,12 +144,14 @@
   .tick {
     fill: var(--fg-dim);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-weight: 500;
+    font-size: 12px;
   }
   .axis-label {
     fill: var(--fg-muted);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-weight: 500;
+    font-size: 12px;
   }
   .whisker { stroke: var(--fg-muted); stroke-width: 1; }
   .box { fill: var(--accent); fill-opacity: 0.4; stroke: var(--accent); stroke-width: 1; }

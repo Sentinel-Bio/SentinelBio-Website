@@ -112,6 +112,7 @@
     color: var(--fg-dim);
     font-style: normal;
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.85rem;
   }
   .crumb {

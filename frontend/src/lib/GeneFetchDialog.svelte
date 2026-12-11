@@ -252,6 +252,7 @@
     border: 1px solid var(--border-strong);
     color: var(--fg);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.78rem;
   }
 
@@ -268,7 +269,7 @@
   .count { margin: 0; color: var(--fg-muted); }
   .count strong { color: var(--accent); }
   .warn { color: #e0b060 !important; }
-  .error { color: #c93535; margin: 0; font-size: 0.72rem; }
+  .error { color: #c93535; margin: 0; font-size: 0.76rem; }
 
   .actions {
     display: flex;
@@ -295,6 +296,7 @@
   .primary:disabled, .secondary:disabled { opacity: 0.4; cursor: not-allowed; }
   .secondary:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
   .dim { color: var(--fg-dim); }
-  .mono { font-family: var(--font-mono); }
-  .small { font-size: 0.72rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
+  .small { font-size: 0.76rem; }
 </style>

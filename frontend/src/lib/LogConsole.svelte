@@ -56,7 +56,7 @@
     padding: 0.3rem 0.6rem;
     background: var(--bg-inset);
     border-bottom: 1px solid var(--border);
-    font-size: 0.64rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
   }
@@ -67,7 +67,7 @@
     border: 1px solid var(--border-strong);
     color: var(--fg-muted);
     padding: 0.1rem 0.45rem;
-    font-size: 0.62rem;
+    font-size: 0.76rem;
     cursor: pointer;
   }
   .console-body {
@@ -75,12 +75,13 @@
     padding: 0.55rem 0.7rem;
     max-height: 260px;
     overflow-y: auto;
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     line-height: 1.45;
     color: #cdd6e0;
     white-space: pre-wrap;
     word-break: break-word;
   }
   .dim { color: var(--fg-dim); }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
 </style>

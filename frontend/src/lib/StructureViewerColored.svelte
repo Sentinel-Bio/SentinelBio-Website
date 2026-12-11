@@ -194,7 +194,8 @@
           // Use selection script to highlight; Mol* shows them in viewport.
           const { compile } = await import('molstar/lib/mol-script/runtime/query/compiler');
           const { MolScriptBuilder } = await import('molstar/lib/mol-script/language/builder');
-          const { StructureSelection, StructureElement } = await import('molstar/lib/mol-model/structure');
+          const { StructureSelection } = await import('molstar/lib/mol-model/structure');
+          const { QueryContext } = await import('molstar/lib/mol-model/structure/query/context');
 
           const expression = MolScriptBuilder.struct.generator.atomGroups({
             'residue-test': MolScriptBuilder.core.rel.eq([
@@ -205,9 +206,11 @@
           const query = compile(expression);
           const structure = plugin.managers.structure.hierarchy.current.structures[0]?.cell?.obj?.data;
           if (structure) {
-            const selection = query(new StructureElement.Stats(), structure);
+            const selection = query(new QueryContext(structure));
             // Add the result to current selection
-            plugin.managers.interactivity.lociSelects.select({ loci: selection });
+            plugin.managers.interactivity.lociSelects.select({
+              loci: StructureSelection.toLociWithSourceUnits(selection),
+            });
           }
         }
       } catch (e) {
@@ -331,7 +334,7 @@
     background: rgba(20, 20, 24, 0.85);
     padding: 0.4rem 0.6rem;
     border: 1px solid var(--border);
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     z-index: 2;
     pointer-events: none;
   }
@@ -340,12 +343,12 @@
     letter-spacing: 0.12em;
     color: var(--fg-dim);
     margin-bottom: 0.25rem;
-    font-size: 0.62rem;
+    font-size: 0.76rem;
   }
   .legend-bar {
     display: flex;
     gap: 2px;
-    font-size: 0.6rem;
+    font-size: 0.76rem;
   }
   .legend-bar.plddt span {
     padding: 0.15rem 0.4rem;
@@ -363,7 +366,7 @@
   }
   .legend-bar.gradient-rdbu span {
     color: rgba(0, 0, 0, 0.7);
-    font-size: 0.55rem;
+    font-size: 0.76rem;
     text-shadow: 0 0 2px rgba(255,255,255,0.7);
   }
 

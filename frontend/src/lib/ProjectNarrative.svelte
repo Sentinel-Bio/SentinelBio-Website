@@ -4,9 +4,9 @@
 
   interface Props {
     project: Project;
-    isOwner: boolean;
+    canEdit: boolean;
   }
-  let { project, isOwner }: Props = $props();
+  let { project, canEdit }: Props = $props();
 
   const narrativePlaceholder =
     'Write your project narrative here. Use markdown (#, ##, **bold**, *italic*, `code`). Embed a step result with {{step:full-id}}.';
@@ -103,7 +103,7 @@
         class:active={showPreview}
         onclick={() => (showPreview = !showPreview)}
       >{showPreview ? 'Hide preview' : 'Show preview'}</button>
-      {#if isOwner}
+      {#if canEdit}
         <button
           class="primary"
           onclick={save}
@@ -120,7 +120,7 @@
 
     <div class="editor-row" class:split={showPreview}>
       <div class="editor-col">
-        {#if isOwner}
+        {#if canEdit}
           <textarea
             class="narrative-editor"
             bind:value={narrative}
@@ -173,7 +173,8 @@
   }
   .section-title {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.22em;
     color: var(--fg-dim);
@@ -186,7 +187,8 @@
     border: 1px solid var(--border-strong);
     color: var(--fg-muted);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-weight: 500;
+    font-size: 0.76rem;
   }
   .toggle.active { color: var(--accent); border-color: var(--accent); }
 
@@ -210,6 +212,7 @@
     border: 1px solid var(--border-strong);
     color: var(--fg);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.88rem;
     line-height: 1.6;
     resize: vertical;
@@ -225,6 +228,7 @@
     background: var(--bg-inset);
     border: 1px solid var(--border);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.88rem;
     line-height: 1.6;
     white-space: pre-wrap;
@@ -247,7 +251,7 @@
     background: var(--bg-base);
     border: 1px solid var(--border-strong);
     color: var(--fg-muted);
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     max-width: 24rem;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -272,6 +276,7 @@
   :global(.preview p) { margin: 0.5rem 0 0.9rem; }
   :global(.preview code) {
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.85em;
     background: var(--bg-inset);
     padding: 0.1rem 0.35rem;
@@ -286,7 +291,8 @@
   }
   :global(.preview .embed-label) {
     font-family: var(--font-mono);
-    font-size: 0.6rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.18em;
     color: var(--accent);
@@ -298,18 +304,20 @@
     margin-bottom: 0.2rem;
   }
   :global(.preview .embed-status) {
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     color: var(--fg-dim);
   }
   :global(.preview .embed.missing) {
     border-color: #c93535;
     color: #c93535;
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.82rem;
   }
 
   .preview-empty { padding: 2rem; text-align: center; }
   .error { color: #c93535; }
   .dim { color: var(--fg-dim); }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
 </style>

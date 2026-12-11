@@ -13,6 +13,7 @@
 
   import {
     deleteProject,
+    deleteCheck,
     type Project
   } from '$lib/api';
   import { updateProject } from '$lib/api';
@@ -49,6 +50,8 @@
   let { data } = $props();
   const project = $derived(data.project);
   const isOwner = $derived(project.owner_id === data.user?.id);
+  // Editors can do everything except rename/delete/scaffold/members (mirrors backend `project_for`).
+  const canEdit = $derived(isOwner || project.my_role === 'owner' || project.my_role === 'editor');
 
   // Tab state — derived from URL hash so refresh preserves the current tab.
   let activeTab = $state<'overview' | 'targets' | 'workflow' | 'files' | 'tools' | 'conservation' | 'narrative' | 'reports'>('overview');
@@ -65,13 +68,37 @@
     history.replaceState(null, '', `#${tab}`);
   }
 
-  async function destroy() {
-    if (!confirm('Delete this project forever? Species and targets are removed from it but species stay in the global DB.')) return;
+  // ── Delete: a dialog that asks for the password (or the project name, for Google-only accounts)
+  let deleting = $state(false);
+  let proofMethod = $state<'password' | 'name'>('password');
+  let proofValue = $state('');
+  let deleteError = $state('');
+  let deleteBusy = $state(false);
+
+  async function askDelete() {
+    proofValue = '';
+    deleteError = '';
+    try { proofMethod = await deleteCheck(project.slug); } catch { proofMethod = 'password'; }
+    deleting = true;
+  }
+
+  async function confirmDelete(e: SubmitEvent) {
+    e.preventDefault();
+    deleteBusy = true;
+    deleteError = '';
     try {
-      await deleteProject(project.slug);
+      await deleteProject(
+        project.slug,
+        proofMethod === 'password' ? { password: proofValue } : { project_name: proofValue }
+      );
       goto('/projects');
-    } catch (e) {
-      alert(e instanceof Error ? e.message : 'failed');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      deleteError = msg.includes('wrong_password') ? 'That password is not right.'
+        : msg.includes('name_required') ? 'The name does not match this project.'
+        : 'Could not delete the project. Try again.';
+    } finally {
+      deleteBusy = false;
     }
   }
 
@@ -126,15 +153,6 @@
       {#if project.description}
         <p class="project-desc">{project.description}</p>
       {/if}
-
-      <div class="toolbar">
-        {#if project.visibility !== 'private'}
-          <button onclick={copyShareLink}>Copy link</button>
-        {/if}
-        {#if isOwner}
-          <button class="danger" onclick={destroy}>Delete</button>
-        {/if}
-      </div>
     </div>
 
     <nav class="tabs">
@@ -149,25 +167,59 @@
     </nav>
     <section class="tab-panel">
       {#if activeTab === 'overview'}
-        <ProjectOverview {project} {isOwner} currentUserId={data.user?.id ?? null} />
+        <ProjectOverview {project} {isOwner} {canEdit} currentUserId={data.user?.id ?? null} />
       {:else if activeTab === 'targets'}
-        <ProjectTargets {project} {isOwner} />
+        <ProjectTargets {project} {canEdit} />
       {:else if activeTab === 'workflow'}
-        <ProjectWorkflow {project} {isOwner} />
+        <ProjectWorkflow {project} {canEdit} />
       {:else if activeTab === 'files'}
-        <ProjectFiles {project} {isOwner} />
+        <ProjectFiles {project} {canEdit} />
       {:else if activeTab === 'tools'}
-        <ProjectTools {project} {isOwner} />
+        <ProjectTools {project} {canEdit} />
       {:else if activeTab === 'conservation'}
         <ConservationPanel {project} />
       {:else if activeTab === 'narrative'}
-        <ProjectNarrative {project} {isOwner} />
+        <ProjectNarrative {project} {canEdit} />
       {:else if activeTab === 'reports'}
         <ProjectNotesPlaceholder title="Reports" body="Generated summaries of project runs. Coming in a later phase." />
       {/if}
     </section>
+
+    {#if isOwner}
+      <footer class="danger-zone">
+        <button type="button" class="delete-link" onclick={askDelete}>Delete this project</button>
+      </footer>
+    {/if}
   </main>
 </div>
+
+{#if deleting}
+  <div class="backdrop" role="presentation" onclick={() => (deleting = false)}></div>
+  <form class="dialog" onsubmit={confirmDelete} role="alertdialog" aria-labelledby="del-title">
+    <h2 id="del-title">Delete “{project.name}”?</h2>
+    <p>
+      This removes the project, its targets, files and species list for good. The species stay in
+      the global database. It cannot be undone.
+    </p>
+    <label>
+      {proofMethod === 'password' ? 'Your password' : `Type the project name (${project.name})`}
+      <input
+        type={proofMethod === 'password' ? 'password' : 'text'}
+        autocomplete={proofMethod === 'password' ? 'current-password' : 'off'}
+        bind:value={proofValue}
+        required
+        autofocus
+      />
+    </label>
+    {#if deleteError}<p class="err" role="alert">{deleteError}</p>{/if}
+    <div class="actions">
+      <button type="button" onclick={() => (deleting = false)}>Cancel</button>
+      <button type="submit" class="confirm" disabled={deleteBusy || !proofValue}>
+        {deleteBusy ? 'Deleting…' : 'Delete forever'}
+      </button>
+    </div>
+  </form>
+{/if}
 
 <style>
   .project-header { margin-bottom: 2rem; }
@@ -176,7 +228,7 @@
 
   .vis-badge, .status-badge {
     padding: 0.2rem 0.55rem;
-    font-size: 0.6rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.15em;
     border: 1px solid var(--accent-dim);
@@ -196,8 +248,27 @@
 
   .project-desc { color: var(--fg-muted); margin: 0 0 1rem; }
 
-  .toolbar { display: flex; gap: 0.5rem; }
-  button.danger:hover { border-color: #c93535; color: #c93535; background: transparent; }
+  .danger-zone { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--border); text-align: right; }
+  .delete-link {
+    background: none; border: none; padding: 0.25rem 0.1rem; cursor: pointer;
+    color: #b83a3a; opacity: 0.6; font-size: 0.82rem; text-decoration: underline;
+  }
+  .delete-link:hover, .delete-link:focus-visible { opacity: 1; }
+  .backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 90; }
+  .dialog {
+    position: fixed; z-index: 91; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(28rem, calc(100vw - 2rem)); padding: 1.5rem;
+    background: var(--bg-elevated, var(--bg)); color: var(--fg);
+    border: 1px solid #b83a3a; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  }
+  .dialog h2 { margin: 0 0 0.6rem; font-size: 1.15rem; }
+  .dialog p { color: var(--fg-muted); margin: 0 0 1rem; }
+  .dialog label { display: grid; gap: 0.35rem; font-weight: 600; }
+  .dialog input { padding: 0.5rem 0.6rem; font: inherit; }
+  .dialog .err { color: #d65454; margin: 0.6rem 0 0; }
+  .dialog .actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.2rem; }
+  .dialog .confirm { background: #b83a3a; border-color: #b83a3a; color: #fff; }
+  .dialog .confirm:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .tabs {
     display: flex;
@@ -213,6 +284,7 @@
     border-bottom: 2px solid transparent;
     color: var(--fg-muted);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.14em;

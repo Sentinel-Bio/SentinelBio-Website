@@ -12,9 +12,9 @@
 
   interface Props {
     project: Project;
-    isOwner: boolean;
+    canEdit: boolean;
   }
-  let { project, isOwner }: Props = $props();
+  let { project, canEdit }: Props = $props();
 
   let files = $state<ProjectFile[]>([]);
   let loading = $state(true);
@@ -141,7 +141,7 @@
 
   // Map species_id -> species record for label lookups.
   const speciesById = $derived.by(() => {
-    const m = new Map<string, { id: string; scientific_name: string; common_name?: string }>();
+    const m = new Map<string, { id: string; scientific_name: string; common_name?: string | null }>();
     for (const s of (project.species ?? [])) {
       m.set(s.id, s);
     }
@@ -383,7 +383,7 @@
 <svelte:window onkeydown={(e) => { if (viewerOpen && e.key === 'Escape') closeViewer(); }} />
 
 <div class="files-view">
-  {#if isOwner}
+  {#if canEdit}
     <UploadZone
       projectSlug={project.slug}
       onUploaded={() => load()}
@@ -415,7 +415,7 @@
     {/if}
   </div>
 
-  {#if isOwner && filtered.length > 0}
+  {#if canEdit && filtered.length > 0}
     <div class="bulk-bar">
       <label class="bulk-check mono small">
         <input
@@ -473,7 +473,7 @@
               {g.label}
               {#if g.sublabel}<span class="group-sub dim"> · {g.sublabel}</span>{/if}
             </span>
-            {#if isOwner && !isCollapsed && g.files.length > 1}
+            {#if canEdit && !isCollapsed && g.files.length > 1}
               <button
                 class="mini group-select"
                 onclick={(e) => { e.stopPropagation(); selectAllInGroup(g); }}
@@ -485,7 +485,7 @@
             <ul class="file-list">
               {#each g.files as f (f.id)}
                 <li class="file-row" class:selected={selectedIds.has(f.id)}>
-                  {#if isOwner}
+                  {#if canEdit}
                     <input
                       type="checkbox"
                       class="row-check"
@@ -510,8 +510,8 @@
                     {:else}
                       <div
                         class="file-name mono"
-                        ondblclick={() => isOwner && startRename(f)}
-                        title={isOwner ? 'Double-click to rename' : ''}
+                        ondblclick={() => canEdit && startRename(f)}
+                        title={canEdit ? 'Double-click to rename' : ''}
                       >{f.name}</div>
                     {/if}
             <div class="file-meta mono dim">
@@ -535,7 +535,7 @@
               <button class="mini" onclick={() => viewStructure(f)} disabled={viewerBusy}>View 3D</button>
             {/if}
             <button class="mini" onclick={() => download(f)}>↓</button>
-            {#if isOwner}
+            {#if canEdit}
               <button class="mini danger" onclick={() => remove(f)}>×</button>
             {/if}
           </div>
@@ -588,7 +588,8 @@
   }
   .section-title {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.22em;
     color: var(--fg-dim);
@@ -597,8 +598,9 @@
   .filters { display: flex; gap: 0.2rem; flex-wrap: wrap; }
   .filter-btn {
     padding: 0.15rem 0.5rem;
-    font-size: 0.62rem;
+    font-size: 0.76rem;
     font-family: var(--font-mono);
+    font-weight: 500;
     background: transparent;
     border: 1px solid var(--border);
     color: var(--fg-dim);
@@ -644,7 +646,7 @@
   .group-head:hover { background: var(--bg-raised); }
   .chevron {
     color: var(--fg-muted);
-    font-size: 0.65rem;
+    font-size: 0.76rem;
     width: 0.9rem;
     text-align: center;
   }
@@ -653,7 +655,7 @@
     font-size: 0.85rem;
     color: var(--fg);
   }
-  .group-sub { font-size: 0.7rem; }
+  .group-sub { font-size: 0.76rem; }
   .group-select { margin-left: auto; }
   .file-group .file-list {
     padding: 0.5rem 0.6rem;
@@ -702,7 +704,7 @@
     cursor: pointer;
   }
   .bulk-actions { display: flex; gap: 0.3rem; align-items: center; }
-  .small { font-size: 0.7rem; }
+  .small { font-size: 0.76rem; }
   .file-info { min-width: 0; flex: 1 1 14rem; }
   .file-name {
     font-size: 0.85rem;
@@ -711,7 +713,7 @@
     user-select: text;
   }
   .file-name:hover { color: var(--accent); }
-  .file-meta { font-size: 0.66rem; margin-top: 0.15rem; }
+  .file-meta { font-size: 0.76rem; margin-top: 0.15rem; }
 
   .rename-input {
     width: 100%;
@@ -721,17 +723,19 @@
     color: var(--fg);
     font-size: 0.85rem;
     font-family: var(--font-mono);
+    font-weight: 500;
   }
   .rename-input:focus { outline: none; }
 
   .file-actions { display: flex; gap: 0.3rem; flex-shrink: 0; }
   .mini {
     padding: 0.15rem 0.5rem;
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     background: transparent;
     border: 1px solid var(--border-strong);
     color: var(--fg-muted);
     font-family: var(--font-mono);
+    font-weight: 500;
   }
   .mini:hover { color: var(--accent); border-color: var(--accent); }
   .mini.danger:hover { color: #c93535; border-color: #c93535; }
@@ -740,7 +744,8 @@
   .error { color: #c93535; }
   .success { color: #2d7a3a; }
   .dim { color: var(--fg-dim); }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
 
   .viewer-backdrop {
     position: fixed; inset: 0;

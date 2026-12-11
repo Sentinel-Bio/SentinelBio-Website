@@ -9,9 +9,9 @@
 
   interface Props {
     project: Project;
-    isOwner: boolean;
+    canEdit: boolean;
   }
-  let { project, isOwner }: Props = $props();
+  let { project, canEdit }: Props = $props();
 
   let steps = $state<WorkflowStep[]>([]);
   let loading = $state(true);
@@ -114,7 +114,7 @@
 <div class="workflow-view">
   <div class="section-head">
     <h3 class="section-title">Workflow steps ({steps.length})</h3>
-    {#if isOwner && !newDraftVisible}
+    {#if canEdit && !newDraftVisible}
       <button onclick={() => { newDraftVisible = true; editing = null; }}>+ Add step</button>
     {/if}
   </div>
@@ -161,12 +161,12 @@
                   class="status-chip mono"
                   style:color={statusColor(step.status)}
                   style:border-color={statusColor(step.status)}
-                  onclick={() => isOwner && cycleStatus(step)}
-                  disabled={!isOwner}
-                  title={isOwner ? 'Click to advance status' : ''}
+                  onclick={() => canEdit && cycleStatus(step)}
+                  disabled={!canEdit}
+                  title={canEdit ? 'Click to advance status' : ''}
                 >{step.status.replace('_', ' ')}</button>
               </div>
-              {#if isOwner}
+              {#if canEdit}
                 <div class="step-actions">
                   <button class="mini" onclick={() => moveUp(i)} disabled={i === 0} title="Move up">↑</button>
                   <button class="mini" onclick={() => moveDown(i)} disabled={i === steps.length - 1} title="Move down">↓</button>
@@ -230,7 +230,8 @@
   }
   .section-title {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.22em;
     color: var(--fg-dim);
@@ -274,7 +275,7 @@
     font-size: 1.05rem;
   }
   .kind-pill {
-    font-size: 0.6rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.18em;
     padding: 0.18rem 0.55rem;
@@ -283,7 +284,7 @@
     border: 1px solid var(--accent-dim);
   }
   .status-chip {
-    font-size: 0.65rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.14em;
     padding: 0.18rem 0.55rem;
@@ -296,7 +297,7 @@
   .step-actions { display: flex; gap: 0.3rem; }
   .mini {
     padding: 0.2rem 0.5rem;
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     border: 1px solid var(--border);
     background: transparent;
     color: var(--fg-muted);
@@ -345,15 +346,17 @@
   .step-ref {
     margin-top: 0.75rem;
     padding-left: 2.25rem;
-    font-size: 0.7rem;
+    font-size: 0.76rem;
   }
   .step-ref code {
     font-family: var(--font-mono);
+    font-weight: 500;
     background: var(--bg-inset);
     padding: 0.1rem 0.4rem;
   }
 
   .error { color: #c93535; }
   .dim { color: var(--fg-dim); }
-  .mono { font-family: var(--font-mono); font-size: 0.72rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; font-size: 0.76rem; }
 </style>

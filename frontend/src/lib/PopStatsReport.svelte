@@ -104,7 +104,7 @@
     border: 1px solid var(--border);
   }
   .stat-label {
-    font-size: 0.66rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.16em;
     margin-bottom: 0.3rem;
@@ -114,7 +114,7 @@
     font-size: 1.4rem;
     color: var(--accent);
   }
-  .stat-help { font-size: 0.7rem; margin-top: 0.3rem; }
+  .stat-help { font-size: 0.76rem; margin-top: 0.3rem; }
 
   .card {
     background: var(--bg-raised);
@@ -138,10 +138,11 @@
   }
   .pairs-table th {
     color: var(--fg-dim);
-    font-size: 0.66rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
   }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
   .dim { color: var(--fg-dim); }
 </style>

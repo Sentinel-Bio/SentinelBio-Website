@@ -86,11 +86,13 @@
   .sep {
     color: var(--fg-dim);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.9rem;
   }
 
   .crumb {
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.85rem;
     color: var(--fg-muted);
     text-decoration: none;
@@ -106,6 +108,6 @@
 
   button.ghost {
     padding: 0.4em 0.9em;
-    font-size: 0.72rem;
+    font-size: 0.76rem;
   }
 </style>

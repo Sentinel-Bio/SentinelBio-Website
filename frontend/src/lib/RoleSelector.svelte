@@ -65,6 +65,7 @@
     border: 1px solid var(--border);
     color: var(--accent);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.8rem;
   }
   .role-select:focus, .role-input:focus {

@@ -308,7 +308,8 @@
     border: 1px solid var(--border);
     color: var(--fg);
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 500;
+    font-size: 0.76rem;
   }
   .filter-text { flex: 1; min-width: 8rem; }
   .species-chips {
@@ -324,7 +325,8 @@
     border: 1px solid var(--border);
     color: var(--fg-muted);
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     cursor: pointer;
   }
   .chip:hover { border-color: var(--accent); color: var(--accent); }
@@ -360,7 +362,7 @@
     flex-wrap: wrap;
   }
   .tag {
-    font-size: 0.58rem;
+    font-size: 0.76rem;
     padding: 0.04rem 0.35rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -370,7 +372,7 @@
   .tag-kind { color: var(--fg-muted); border-color: var(--border); }
   .tag-tool { color: #6db38c; border-color: #6db38c; }
   .badge {
-    font-size: 0.6rem;
+    font-size: 0.76rem;
     padding: 0.05rem 0.35rem;
     border: 1px solid var(--border);
     text-transform: uppercase;
@@ -378,19 +380,21 @@
   }
   .badge-warn { color: #e0b060; border-color: #e0b060; }
   .badge-block { color: #c93535; border-color: #c93535; }
-  .small { font-size: 0.7rem; }
+  .small { font-size: 0.76rem; }
   .mini {
     padding: 0.15rem 0.5rem;
-    font-size: 0.66rem;
+    font-size: 0.76rem;
     background: transparent;
     border: 1px solid var(--border);
     color: var(--fg-muted);
     font-family: var(--font-mono);
+    font-weight: 500;
     cursor: pointer;
   }
   .mini:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
   .mini:disabled { opacity: 0.4; cursor: not-allowed; }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
   .dim { color: var(--fg-dim); }
   .error { color: #c93535; }
 </style>

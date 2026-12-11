@@ -113,9 +113,10 @@
   .molstar-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
   .loading, .error { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 2; }
   .error { color: #c93535; }
-  .legend { display: flex; flex-wrap: wrap; gap: 0.8rem; padding: 0.5rem 0.2rem; font-size: 0.72rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.8rem; padding: 0.5rem 0.2rem; font-size: 0.76rem; }
   .legend-item { display: inline-flex; align-items: center; gap: 0.35rem; }
   .swatch { width: 0.8rem; height: 0.8rem; border-radius: 2px; display: inline-block; border: 1px solid rgba(255,255,255,0.2); }
   .dim { color: var(--fg-dim); }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
 </style>

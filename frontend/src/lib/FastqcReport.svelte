@@ -9,7 +9,8 @@
 
   interface Props {
     result: {
-      summary?: Array<{ status: string; module: string, phred_max: number }>;
+      summary?: Array<{ status: string; module: string }>;
+      phred_max?: number;
       stats?: Record<string, string>;
       modules?: Record<string, Module>;
       report_html?: string;
@@ -224,7 +225,7 @@
     width: 8px; height: 8px; border-radius: 50%;
   }
   .summary-label { font-size: 0.82rem; }
-  .summary-status { font-size: 0.7rem; font-weight: 600; }
+  .summary-status { font-size: 0.76rem; font-weight: 600; }
 
   .card {
     background: var(--bg-raised);
@@ -243,7 +244,7 @@
     margin: 0;
   }
   .status-pill {
-    font-size: 0.66rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.16em;
   }
@@ -256,11 +257,12 @@
     font-size: 0.85rem;
   }
   .stats-grid dt {
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
   }
-  .stats-grid dd { margin: 0; font-family: var(--font-mono); }
+  .stats-grid dd { margin: 0; font-family: var(--font-mono);
+    font-weight: 500; }
 
   iframe {
     width: 100%;
@@ -271,13 +273,14 @@
 
   .mini {
     padding: 0.18rem 0.55rem;
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     background: transparent;
     border: 1px solid var(--border);
     color: var(--fg-muted);
   }
   .mini:hover { color: var(--accent); border-color: var(--accent); }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
   .dim { color: var(--fg-dim); }
 .ovr-table {
     width: 100%;
@@ -291,7 +294,7 @@
   }
   .ovr-table th {
     color: var(--fg-dim);
-    font-size: 0.66rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
   }
@@ -302,5 +305,5 @@
     white-space: nowrap;
     color: var(--accent);
   }
-  .small { font-size: 0.72rem; }
+  .small { font-size: 0.76rem; }
 </style>

@@ -7,9 +7,9 @@
 
   interface Props {
     project: Project;
-    isOwner: boolean;
+    canEdit: boolean;
   }
-  let { project, isOwner }: Props = $props();
+  let { project, canEdit }: Props = $props();
 
   const KINDS = [
     { value: 'gene', label: 'Gene' },
@@ -129,7 +129,7 @@
 <div class="targets-view">
   <div class="section-head">
     <h3 class="section-title">Biological targets ({project.targets?.length ?? 0})</h3>
-    {#if isOwner && !showNew}
+    {#if canEdit && !showNew}
       <button onclick={() => { showNew = true; resetDraft(); }}>+ Add target</button>
     {/if}
   </div>
@@ -260,7 +260,7 @@
           {#if t.notes}
             <p class="target-notes">{t.notes}</p>
           {/if}
-          {#if isOwner}
+          {#if canEdit}
             <div class="actions-inline">
               <button onclick={() => startEdit(t)}>Edit</button>
               <button class="danger" onclick={() => remove(t)}>Delete</button>
@@ -285,7 +285,8 @@
   }
   .section-title {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.22em;
     color: var(--fg-dim);
@@ -313,7 +314,8 @@
   .field.wide { grid-column: 1 / -1; }
   .field label {
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.16em;
     color: var(--fg-dim);
@@ -351,7 +353,7 @@
     margin-bottom: 0.75rem;
   }
   .kind-pill {
-    font-size: 0.62rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.18em;
     padding: 0.2rem 0.55rem;
@@ -373,7 +375,8 @@
   }
   .target-fields dt {
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
     color: var(--fg-dim);
@@ -397,10 +400,11 @@
     padding-top: 0.6rem;
     border-top: 1px dashed var(--border);
   }
-  .actions-inline button { padding: 0.3rem 0.7rem; font-size: 0.72rem; }
+  .actions-inline button { padding: 0.3rem 0.7rem; font-size: 0.76rem; }
   button.danger:hover { border-color: #c93535; color: #c93535; background: transparent; }
 
   .empty { grid-column: 1 / -1; padding: 2rem; text-align: center; }
-  .mono { font-family: var(--font-mono); font-size: 0.75rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; font-size: 0.76rem; }
   .dim { color: var(--fg-dim); }
 </style>

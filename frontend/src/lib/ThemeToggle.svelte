@@ -7,6 +7,20 @@
 {#if !onBiomarine}
 <button
   class="theme-toggle"
+  class:on={appearance.palette === 'botanical'}
+  onclick={() => appearance.togglePalette()}
+  aria-pressed={appearance.palette === 'botanical'}
+  aria-label="Botanical theme (experimental)"
+  title={appearance.palette === 'botanical' ? 'Back to the classic theme' : 'Try the botanical theme (experimental)'}
+>
+  <!-- Leaf icon -->
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15" />
+    <path d="M5 19c3-5 6-8 10-10" />
+  </svg>
+</button>
+<button
+  class="theme-toggle"
   onclick={() => appearance.toggle()}
   aria-label="Toggle dark mode"
   title={appearance.mode === 'dark' ? 'Switch to light' : 'Switch to dark'}
@@ -40,6 +54,7 @@
     border-radius: 999px;
     transition: all 0.2s var(--ease-out);
   }
+  .theme-toggle.on { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
   .theme-toggle:hover {
     color: var(--accent);
     border-color: var(--accent);

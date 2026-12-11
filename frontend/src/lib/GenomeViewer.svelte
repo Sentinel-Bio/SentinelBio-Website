@@ -930,7 +930,7 @@
   }
 
   .seq-len {
-    font-size: 0.75rem;
+    font-size: 0.76rem;
   }
 
   .search-input,
@@ -941,6 +941,7 @@
     color: var(--fg);
     font-size: 0.78rem;
     font-family: var(--font-mono);
+    font-weight: 500;
   }
 
   .search-input {
@@ -962,7 +963,7 @@
     align-items: center;
     gap: 0.35rem;
     color: var(--fg-dim);
-    font-size: 0.64rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
   }
@@ -994,16 +995,18 @@
 
   .zoom-btn.small {
     min-width: 34px;
-    font-size: 0.62rem;
+    font-size: 0.76rem;
     font-family: var(--font-mono);
+    font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
 
   .zoom-btn.bases {
     width: auto;
-    font-size: 0.62rem;
+    font-size: 0.76rem;
     font-family: var(--font-mono);
+    font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
@@ -1016,7 +1019,7 @@
     background: var(--bg-inset);
     border-bottom: 1px solid var(--border);
     color: var(--fg-muted);
-    font-size: 0.68rem;
+    font-size: 0.76rem;
     flex-shrink: 0;
   }
 
@@ -1067,7 +1070,7 @@
   }
 
   .tip-meta {
-    font-size: 0.7rem;
+    font-size: 0.76rem;
   }
 
   .tip-product {
@@ -1090,7 +1093,7 @@
   }
 
   .base-pos {
-    font-size: 0.65rem;
+    font-size: 0.76rem;
     padding-top: 0.1rem;
   }
 
@@ -1139,5 +1142,6 @@
 
   .mono {
     font-family: var(--font-mono);
+    font-weight: 500;
   }
 </style>

@@ -4,7 +4,11 @@
   import { appearance } from '$lib/appearance.svelte';
 
   const theme = $derived(
-    page.url.pathname.startsWith('/marine') ? 'biomarine' : 'neutral'
+    page.url.pathname.startsWith('/marine')
+      ? 'biomarine'
+      : appearance.palette === 'botanical'
+        ? 'botanical'
+        : 'neutral'
   );
 
   let { children } = $props();

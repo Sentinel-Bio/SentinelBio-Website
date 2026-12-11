@@ -263,7 +263,7 @@
     border-left: 1px solid var(--border-strong);
     padding-left: 3px;
     color: var(--fg-dim);
-    font-size: 10px;
+    font-size: 12px;
     white-space: nowrap;
   }
 
@@ -315,13 +315,15 @@
 
   .mini {
     padding: 0.2rem 0.6rem;
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     background: transparent;
     border: 1px solid var(--border-strong);
     color: var(--fg-muted);
     font-family: var(--font-mono);
+    font-weight: 500;
   }
   .mini:hover { color: var(--accent); border-color: var(--accent); }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
   .dim { color: var(--fg-dim); }
 </style>

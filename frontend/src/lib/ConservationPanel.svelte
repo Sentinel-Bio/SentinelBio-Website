@@ -348,7 +348,8 @@
   }
   .section-title {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.22em;
     color: var(--fg-dim);
@@ -370,7 +371,8 @@
   }
   .field label {
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.14em;
     color: var(--fg-dim);
@@ -381,9 +383,11 @@
     border: 1px solid var(--border-strong);
     color: var(--fg);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.78rem;
   }
   .error { color: #c93535; font-size: 0.8rem; }
   .dim { color: var(--fg-dim); }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
 </style>

@@ -8,9 +8,9 @@
   interface Props {
     projectSlug: string;
     species: ProjectSpecies;
-    isOwner: boolean;
+    canEdit: boolean;
   }
-  let { projectSlug, species, isOwner }: Props = $props();
+  let { projectSlug, species, canEdit }: Props = $props();
 
   let files = $state<ProjectFile[]>([]);
   let uploading = $state(false);
@@ -81,7 +81,7 @@
 <div class="fasta-panel">
   <div class="fasta-head">
     <span class="mono dim">FASTA files ({files.length})</span>
-    {#if isOwner}
+    {#if canEdit}
       <div class="fasta-actions">
         <button
           class="upload-btn"
@@ -128,7 +128,7 @@
           </div>
           <div class="ref-actions">
             <button class="mini" onclick={() => download(f)}>↓</button>
-            {#if isOwner}
+            {#if canEdit}
               <button class="mini danger" onclick={() => remove(f)}>×</button>
             {/if}
           </div>
@@ -154,8 +154,9 @@
   }
   .upload-btn {
     padding: 0.2rem 0.65rem;
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     font-family: var(--font-mono);
+    font-weight: 500;
     background: transparent;
     border: 1px solid var(--border-strong);
     color: var(--fg-muted);
@@ -177,12 +178,12 @@
   }
   .ref-info { min-width: 0; flex: 1; }
   .ref-name { font-size: 0.82rem; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ref-meta { font-size: 0.65rem; margin-top: 0.1rem; }
+  .ref-meta { font-size: 0.76rem; margin-top: 0.1rem; }
 
   .ref-actions { display: flex; gap: 0.2rem; flex-shrink: 0; }
   .mini {
     padding: 0.12rem 0.45rem;
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     background: transparent;
     border: 1px solid var(--border);
     color: var(--fg-muted);
@@ -191,7 +192,8 @@
   .mini.danger:hover { color: #c93535; border-color: #c93535; }
 
   .error { color: #c93535; font-size: 0.78rem; margin: 0.4rem 0 0; }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
   .dim { color: var(--fg-dim); }
 
   .fasta-actions { display: flex; gap: 0.3rem; }

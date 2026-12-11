@@ -16,6 +16,7 @@
 
 <style>
   .tagline { max-width: 40rem; color: var(--fg-muted); margin: 1rem 0 3rem; }
-  .mono { font-family: var(--font-mono); font-size: 0.85rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; font-size: 0.85rem; }
   .dim { color: var(--fg-dim); }
 </style>

@@ -177,7 +177,7 @@
   }
   .title {
     margin: 0;
-    font-size: 0.66rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.2em;
     color: var(--fg-dim);
@@ -194,6 +194,7 @@
     border: 1px solid var(--border-strong);
     color: var(--fg);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.8rem;
   }
   .invite-box select {
@@ -202,6 +203,7 @@
     border: 1px solid var(--border-strong);
     color: var(--fg);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.78rem;
   }
   .primary {
@@ -210,6 +212,7 @@
     border: 1px solid var(--accent);
     color: var(--accent);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.78rem;
   }
   .primary:hover { background: var(--accent); color: var(--bg-base); }
@@ -229,7 +232,7 @@
   .who { min-width: 0; flex: 1; }
   .name { font-size: 0.82rem; display: flex; align-items: center; gap: 0.4rem; }
   .badge {
-    font-size: 0.6rem;
+    font-size: 0.76rem;
     padding: 0.05rem 0.4rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
@@ -242,15 +245,17 @@
   .actions select {
     padding: 0.15rem 0.4rem;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     background: var(--bg-raised);
     border: 1px solid var(--border);
     color: var(--fg-muted);
   }
   .mini {
     padding: 0.15rem 0.5rem;
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     font-family: var(--font-mono);
+    font-weight: 500;
     background: transparent;
     border: 1px solid var(--border);
     color: var(--fg-muted);
@@ -259,6 +264,7 @@
   .mini.danger:hover { color: #c93535; border-color: #c93535; }
   .error { color: #c93535; }
   .dim { color: var(--fg-dim); }
-  .mono { font-family: var(--font-mono); }
-  .small { font-size: 0.7rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
+  .small { font-size: 0.76rem; }
 </style>

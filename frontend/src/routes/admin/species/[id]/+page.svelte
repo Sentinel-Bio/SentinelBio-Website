@@ -530,7 +530,8 @@ async function save() {
   .block { margin-bottom: 2.5rem; }
   .section-head {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.22em;
     color: var(--fg-dim);
@@ -543,7 +544,8 @@ async function save() {
   .field.inline { flex-direction: row; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
   .field label {
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.16em;
     color: var(--fg-dim);
@@ -554,7 +556,7 @@ async function save() {
   .check { flex-direction: row; font-size: 0.8rem; text-transform: none; letter-spacing: normal; color: var(--fg); }
   .inline-toggle {
     padding: 0.15rem 0.5rem;
-    font-size: 0.68rem;
+    font-size: 0.76rem;
     background: transparent;
     border: 1px solid var(--border);
     color: var(--fg-muted);
@@ -566,9 +568,11 @@ async function save() {
     color: var(--fg);
     padding: 0.6rem 0.8rem;
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.85rem;
   }
-  .field textarea { font-family: var(--font-mono); line-height: 1.6; resize: vertical; }
+  .field textarea { font-family: var(--font-mono);
+    font-weight: 500; line-height: 1.6; resize: vertical; }
   .field input:focus, .field textarea:focus {
     outline: none;
     border-color: var(--accent);
@@ -602,6 +606,7 @@ async function save() {
     color: var(--fg-muted);
     cursor: pointer;
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.8rem;
   }
   .upload-btn:hover { color: var(--accent); border-color: var(--accent); }
@@ -639,7 +644,8 @@ async function save() {
   }
 
   .error { color: #c93535; font-size: 0.82rem; }
-  .mono { font-family: var(--font-mono); font-size: 0.72rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; font-size: 0.76rem; }
   .dim { color: var(--fg-dim); }
 
 .assembly-card {
@@ -708,9 +714,10 @@ async function save() {
     border: 1px solid var(--border-strong);
     color: var(--fg);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.8rem;
   }
-  .attr { font-size: 0.68rem; line-height: 1.4; }
+  .attr { font-size: 0.76rem; line-height: 1.4; }
 
   .gallery-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 
@@ -731,7 +738,8 @@ async function save() {
   .source-group { margin-bottom: 1.5rem; }
   .source-head {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.18em;
     color: var(--fg-dim);
@@ -764,7 +772,7 @@ async function save() {
   }
   .candidate-attr {
     padding: 0.4rem 0.5rem;
-    font-size: 0.65rem;
+    font-size: 0.76rem;
     line-height: 1.4;
     max-height: 3em;
     overflow: hidden;
@@ -785,7 +793,7 @@ async function save() {
     font-size: 0.85rem;
   }
   .trait-src {
-    font-size: 0.68rem;
+    font-size: 0.76rem;
     padding: 0 0.3rem;
   }
 </style>

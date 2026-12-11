@@ -73,7 +73,8 @@
   thead th {
     text-align: left;
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.18em;
     color: var(--fg-dim);
@@ -90,7 +91,8 @@
     display: inline-block;
     padding: 0.2rem 0.5rem;
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
   }
@@ -107,6 +109,7 @@
     margin-right: 0.5rem;
   }
   .fill { height: 100%; background: var(--accent); transition: width 0.3s; }
-  .mono { font-family: var(--font-mono); font-size: 0.72rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; font-size: 0.76rem; }
   .dim { color: var(--fg-dim); }
 </style>

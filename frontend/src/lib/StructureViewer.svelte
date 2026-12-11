@@ -39,7 +39,7 @@
         [PluginConfig.Viewport.ShowControls, true],
         [PluginConfig.Viewport.ShowSettings, false],
         [PluginConfig.Viewport.ShowTrajectoryControls, false],
-        [PluginConfig.Background.styles, [
+        [PluginConfig.Background.Styles, [
           {
             label: 'Sentinel Dark',
             value: {

@@ -1,16 +1,28 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import LeafletTree from '$lib/LeafletTree.svelte';
+  import RadialTree from '$lib/RadialTree.svelte';
   import { supabaseBrowser } from '$lib/supabase';
   import SiteHeader from '$lib/SiteHeader.svelte';
+  import LoginForm from '$lib/LoginForm.svelte';
+  import { env as publicEnv } from '$env/dynamic/public';
   let { data } = $props();
   const supabase = supabaseBrowser();
 
-  import { checkAdmin } from '$lib/api';
+  import { checkAdmin, listProjects, type Project } from '$lib/api';
 
   let isAdmin = $state(false);
   $effect(() => {
     if (data.user) checkAdmin().then((ok) => (isAdmin = ok));
+  });
+
+  // Projects the user chose to keep on the home page (pin them from "New project" or the project list).
+  let pinned = $state<Project[]>([]);
+  $effect(() => {
+    const uid = data.user?.id;
+    if (!uid) { pinned = []; return; }
+    listProjects()
+      .then((ps) => (pinned = ps.filter((p) => p.pinned && p.owner_id === uid)))
+      .catch(() => (pinned = []));
   });
 
   function onNodeClick(node: { taxid: number | null; name: string }) {
@@ -18,6 +30,21 @@
     const slug = node.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     goto(`/species/${node.taxid}/${slug}`);
   }
+  // Google sign-in needs the provider enabled in Supabase; opt in with PUBLIC_ENABLE_GOOGLE_LOGIN=true.
+  const googleEnabled = publicEnv.PUBLIC_ENABLE_GOOGLE_LOGIN === 'true';
+  let showLogin = $state(false);
+  const showEnvironments = false;
+
+  // The tree is sized to the window, so it (and its info window) always fits on screen.
+  let viewportH = $state(900);
+  $effect(() => {
+    const update = () => (viewportH = window.innerHeight);
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  });
+  const treeHeight = $derived(Math.max(520, Math.min(880, viewportH - 120)));
+
   async function loginGoogle() {
     await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -37,36 +64,59 @@
    <SiteHeader user={data.user}>
     {#snippet actions()}
       {#if !data.user}
-        <button class="primary" onclick={loginGoogle}>Sign in with Google</button>
+        <button class="primary" onclick={() => (showLogin = !showLogin)}>Sign in</button>
+        {#if googleEnabled}
+          <button onclick={loginGoogle}>Sign in with Google</button>
+        {/if}
       {/if}
     {/snippet}
   </SiteHeader> 
+  {#if showLogin && !data.user}
+    <div class="login-panel"><LoginForm onDone={() => (showLogin = false)} /></div>
+  {/if}
   <main>
     <h1>Sentinel Bio</h1>
     <p class="tagline">
       A platform for exploring life — species data, research projects, analysis
       tools, and games.
     </p>
-  </main>
-
-  <section class="tree-section full-bleed">
-    <div class="tree-eyebrow mono">Tree of life · from our database</div>
-    <LeafletTree onSelect={onNodeClick} height={760} />
-  </section>
-
-  <main>
     <div class="quick-actions">
-      <a href="/species" class="action-card primary-action">
-        <div class="action-eyebrow mono">Database</div>
-        <div class="action-title">Search & fetch species</div>
-        <div class="action-desc">By NCBI TaxID or scientific name.</div>
-      </a>
       <a href="/projects" class="action-card secondary-action">
         <div class="action-eyebrow mono">Organize</div>
         <div class="action-title">My Projects</div>
         <div class="action-desc">Group species and write research notes.</div>
       </a>
-    </div> 
+      <a href="/species" class="action-card primary-action">
+        <div class="action-eyebrow mono">Database</div>
+        <div class="action-title">Search & fetch species</div>
+        <div class="action-desc">By NCBI TaxID or scientific name.</div>
+      </a>
+    </div>
+
+    {#if pinned.length > 0}
+      <section class="pinned" aria-label="Pinned projects">
+        <h2 class="pinned-title">Pinned projects</h2>
+        <div class="pinned-grid">
+          {#each pinned as p (p.id)}
+            <a class="pin-card" href="/projects/{p.slug}">
+              <span class="pin-name">{p.name}</span>
+              {#if p.description}<span class="pin-desc">{p.description}</span>{/if}
+              <span class="pin-meta mono">{p.status}, {p.visibility}</span>
+            </a>
+          {/each}
+        </div>
+      </section>
+    {/if}
+  </main>
+
+  <section class="tree-section full-bleed">
+    <div class="tree-eyebrow mono">Tree of life · from our database</div>
+    <RadialTree onSelect={onNodeClick} height={treeHeight} />
+  </section>
+
+  <!-- Environments are hidden for now; flip showEnvironments to bring them back. -->
+  {#if showEnvironments}
+  <main>
     <section class="sections">
       <div class="sections-eyebrow mono">Environments</div>
       <div class="sections-grid">
@@ -89,14 +139,23 @@
       </div>
     </section>
   </main>
+  {/if}
 </div>
 
 <style>
+  .login-panel {
+    max-width: 26rem;
+    margin: 0.75rem auto 0;
+    padding: 1.25rem;
+    border: 1px solid var(--border, #444);
+    border-radius: 10px;
+    background: var(--bg-inset, rgba(255, 255, 255, 0.04));
+  }
   .tagline {
     max-width: 40rem;
     color: var(--fg-muted);
     font-size: 1.1rem;
-    margin: 1rem 0 3rem;
+    margin: 1rem 0 2rem;
     line-height: 1.6;
   }
   h1 {
@@ -107,7 +166,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 1rem;
-    margin-bottom: 3rem;
+    margin: 0 0 2rem;
   }
   .secondary-action {
     background: var(--bg-raised);
@@ -137,7 +196,7 @@
   .action-eyebrow {
     text-transform: uppercase;
     letter-spacing: 0.18em;
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     opacity: 0.8;
     margin-bottom: 0.5rem;
   }
@@ -155,14 +214,14 @@
   .tree-eyebrow {
     text-transform: uppercase;
     letter-spacing: 0.18em;
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     color: var(--fg-dim);
     margin-bottom: 1rem;
   }
    .sections-eyebrow {
     text-transform: uppercase;
     letter-spacing: 0.18em;
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     color: var(--fg-dim);
     margin-bottom: 1rem;
   }
@@ -195,7 +254,8 @@
 
   .mono {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-weight: 500;
+    font-size: 0.76rem;
   }
   .dim { color: var(--fg-dim); }
   .full-bleed {
@@ -213,12 +273,31 @@
   .tree-eyebrow {
     text-transform: uppercase;
     letter-spacing: 0.18em;
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     color: var(--fg-dim);
     margin-bottom: 1.25rem;
     text-align: center;
   }
-  .quick-actions {
-    margin-top: 2rem;
+  .pinned { margin: 0 0 2rem; }
+  .pinned-title { font-size: 1.25rem; margin-bottom: 0.9rem; }
+  .pinned-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 0.75rem;
   }
+  .pin-card {
+    display: grid;
+    gap: 0.3rem;
+    align-content: start;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border-strong);
+    border-left: 3px solid var(--accent);
+    background: var(--bg-raised);
+    color: var(--fg);
+    transition: border-color 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+  }
+  .pin-card:hover { border-color: var(--accent); color: var(--fg); transform: translateY(-2px); }
+  .pin-name { font-family: var(--font-display); font-weight: 560; font-size: 1.1rem; }
+  .pin-desc { color: var(--fg-muted); font-size: 0.95rem; }
+  .pin-meta { color: var(--fg-dim); }
 </style>

@@ -2,6 +2,7 @@
   import { goto } from '$app/navigation';
   import SiteHeader from '$lib/SiteHeader.svelte';
   import { createProject } from '$lib/api';
+  import PinButton from '$lib/PinButton.svelte';
 
   let { data } = $props();
 
@@ -9,6 +10,7 @@
   let description = $state('');
   let researchQuestion = $state('');
   let visibility = $state<'private' | 'unlisted' | 'public'>('private');
+  let pinned = $state(false);
   let busy = $state(false);
   let error = $state<string | null>(null);
 
@@ -21,7 +23,8 @@
         name: name.trim(),
         description: description.trim() || undefined,
         visibility,
-        research_question: researchQuestion.trim() || undefined
+        research_question: researchQuestion.trim() || undefined,
+        pinned
       });
       goto(`/projects/${c.slug}`);
     } catch (e) {
@@ -50,7 +53,7 @@
         id="name"
         type="text"
         bind:value={name}
-        placeholder="e.g. Pinnipedia cancer comparison"
+        placeholder="e.g. Primate immune gene evolution"
         autofocus
       />
     </div>
@@ -83,6 +86,14 @@
       </p>
     </div>
 
+    <div class="field">
+      <span class="field-label">Home page</span>
+      <div>
+        <PinButton label {pinned} onToggle={() => (pinned = !pinned)} />
+      </div>
+      <p class="dim mono help">Pinned projects appear under the main buttons on your home page.</p>
+    </div>
+
     {#if error}<p class="error mono">{error}</p>{/if}
 
     <div class="actions">
@@ -98,9 +109,11 @@
   .tagline { color: var(--fg-muted); margin: 1rem 0 2.5rem; }
 
   .field { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem; }
-  .field label {
+  .field label,
+  .field .field-label {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.18em;
     color: var(--fg-dim);
@@ -123,6 +136,7 @@
   .vis-row { display: flex; gap: 0.5rem; }
   .vis-option {
     font-family: var(--font-mono);
+    font-weight: 500;
     padding: 0.5rem 1rem;
     background: transparent;
     border: 1px solid var(--border-strong);
@@ -135,10 +149,11 @@
     border-color: var(--accent);
     color: var(--accent);
   }
-  .help { margin-top: 0.4rem; font-size: 0.72rem; }
+  .help { margin-top: 0.4rem; font-size: 0.76rem; }
 
   .error { color: #c93535; font-size: 0.82rem; margin-bottom: 1rem; }
   .actions { display: flex; gap: 0.75rem; justify-content: flex-end; }
-  .mono { font-family: var(--font-mono); font-size: 0.72rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; font-size: 0.76rem; }
   .dim { color: var(--fg-dim); }
 </style>

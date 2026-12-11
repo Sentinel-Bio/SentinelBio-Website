@@ -182,6 +182,7 @@
     display: inline-block;
     padding: 0.4rem 0.9rem;
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.78rem;
     border: 1px solid var(--border-strong);
     color: var(--fg-muted);
@@ -227,16 +228,17 @@
   }
   .status-done { color: #5fa872; border-color: #5fa872; }
   .status-failed { color: #c93535; border-color: #c93535; }
-  .small { font-size: 0.66rem; }
+  .small { font-size: 0.76rem; }
   .mini {
     padding: 0.15rem 0.5rem;
-    font-size: 0.66rem;
+    font-size: 0.76rem;
     background: transparent;
     border: 1px solid var(--border);
     color: var(--fg-muted);
     margin-left: 0.2rem;
   }
   .mini:hover { color: var(--accent); border-color: var(--accent); }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
   .dim { color: var(--fg-dim); }
 </style>

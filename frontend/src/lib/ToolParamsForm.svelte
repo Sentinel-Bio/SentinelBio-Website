@@ -160,7 +160,7 @@
     border: 1px dashed var(--border);
   }
   .params-head {
-    font-size: 0.66rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.16em;
     color: var(--fg-dim);
@@ -171,7 +171,8 @@
     display: flex;
     gap: 0.4rem;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.14em;
     color: var(--fg-dim);
@@ -183,7 +184,7 @@
     width: 14px; height: 14px;
     text-align: center;
     line-height: 14px;
-    font-size: 0.62rem;
+    font-size: 0.76rem;
   }
   .param input[type="text"], .param input[type="number"], .param select, .param textarea {
     width: 100%;
@@ -196,11 +197,12 @@
   }
   .param textarea {
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.78rem;
     resize: vertical;
   }
   .hint {
-    font-size: 0.66rem;
+    font-size: 0.76rem;
     margin: 0.2rem 0 0;
     line-height: 1.4;
   }

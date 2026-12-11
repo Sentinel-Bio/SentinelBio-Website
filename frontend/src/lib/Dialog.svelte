@@ -101,7 +101,7 @@
   }
   .title {
     margin: 0;
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.18em;
     color: var(--fg-dim);
@@ -120,5 +120,6 @@
     padding: 0.9rem;
     overflow-y: auto;
   }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
 </style>

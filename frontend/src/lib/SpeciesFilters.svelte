@@ -114,6 +114,7 @@
     border: 1px solid var(--border-strong);
     color: var(--fg);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.9rem;
   }
   .main-search:focus {
@@ -134,7 +135,8 @@
   .field { display: flex; flex-direction: column; gap: 0.35rem; }
   .field label {
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.18em;
     color: var(--fg-dim);
@@ -145,6 +147,7 @@
     border: 1px solid var(--border-strong);
     color: var(--fg);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.82rem;
   }
 

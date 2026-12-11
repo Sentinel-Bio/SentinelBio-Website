@@ -239,8 +239,9 @@
   .filter-group { display: flex; gap: 0.2rem; }
   .filter-btn {
     padding: 0.15rem 0.5rem;
-    font-size: 0.62rem;
+    font-size: 0.76rem;
     font-family: var(--font-mono);
+    font-weight: 500;
     background: transparent;
     border: 1px solid var(--border);
     color: var(--fg-dim);
@@ -265,7 +266,7 @@
   .asm-acc a { color: var(--accent); text-decoration: none; }
   .asm-acc a:hover { text-decoration: underline; }
   .type-pill {
-    font-size: 0.58rem;
+    font-size: 0.76rem;
     padding: 0.08rem 0.4rem;
     border: 1px solid var(--border);
     color: var(--fg-dim);
@@ -279,25 +280,27 @@
     color: var(--fg-muted);
     padding: 0.4rem 0.6rem;
     margin: 0.3rem 0 0.5rem;
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     line-height: 1.4;
   }
-  .asm-meta { font-size: 0.62rem; margin-top: 0.12rem; }
+  .asm-meta { font-size: 0.76rem; margin-top: 0.12rem; }
   .asm-actions { display: flex; gap: 0.3rem; align-items: center; flex-wrap: wrap; }
   .gene-fetch { display: flex; gap: 0.2rem; align-items: center; }
   .gene-fetch input {
     width: 6rem;
     padding: 0.2rem 0.4rem;
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     font-family: var(--font-mono);
+    font-weight: 500;
     background: var(--bg-base);
     border: 1px solid var(--border);
     color: var(--fg);
   }
   .fetch-btn {
     padding: 0.2rem 0.55rem;
-    font-size: 0.68rem;
+    font-size: 0.76rem;
     font-family: var(--font-mono);
+    font-weight: 500;
     background: transparent;
     border: 1px solid var(--border-strong);
     color: var(--fg-muted);
@@ -334,6 +337,7 @@
   }
   .queued strong { color: var(--accent); }
   .dim { color: var(--fg-dim); }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
   .small { font-size: 0.78rem; }
 </style>

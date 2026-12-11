@@ -210,7 +210,8 @@
   .field { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
   .field label {
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.16em;
     color: var(--fg-dim);
@@ -228,7 +229,8 @@
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-dim);
   }
-  .field textarea.mono { font-family: var(--font-mono); font-size: 0.8rem; }
+  .field textarea.mono { font-family: var(--font-mono);
+    font-weight: 500; font-size: 0.8rem; }
 
   .kind-opts, .status-opts {
     display: flex;
@@ -241,7 +243,8 @@
     border: 1px solid var(--border-strong);
     color: var(--fg-muted);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: lowercase;
     cursor: pointer;
   }
@@ -252,7 +255,7 @@
   }
   .kind-help {
     margin-top: 0.4rem;
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     line-height: 1.4;
   }
 
@@ -274,5 +277,6 @@
 
   .error { color: #c93535; font-size: 0.85rem; margin: 0.5rem 0 0; }
   .dim { color: var(--fg-dim); }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
 </style>

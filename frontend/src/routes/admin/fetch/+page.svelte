@@ -115,7 +115,8 @@
   .field { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem; }
   .field label {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.18em;
     color: var(--fg-dim);
@@ -126,11 +127,13 @@
     border: 1px solid var(--border-strong);
     color: var(--fg);
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.9rem;
   }
   .opts { display: flex; gap: 0.3rem; flex-wrap: wrap; }
   .opt {
     font-family: var(--font-mono);
+    font-weight: 500;
     padding: 0.4rem 0.8rem;
     background: transparent;
     border: 1px solid var(--border-strong);
@@ -143,10 +146,11 @@
     border-color: var(--accent);
     color: var(--accent);
   }
-  .help { margin-top: 0.4rem; font-size: 0.72rem; }
+  .help { margin-top: 0.4rem; font-size: 0.76rem; }
   .error { color: #c93535; font-size: 0.82rem; margin-bottom: 1rem; }
   .actions { display: flex; gap: 0.75rem; justify-content: flex-end; }
-  .mono { font-family: var(--font-mono); font-size: 0.72rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; font-size: 0.76rem; }
   .dim { color: var(--fg-dim); }
   code { background: var(--bg-inset); padding: 0.1em 0.4em; font-size: 0.85em; }
 </style>

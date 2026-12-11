@@ -669,11 +669,12 @@
   .setting.toggle { cursor: pointer; }
   .mini, .mini-select {
     padding: 0.15rem 0.5rem;
-    font-size: 0.66rem;
+    font-size: 0.76rem;
     background: transparent;
     border: 1px solid var(--border);
     color: var(--fg-muted);
     font-family: var(--font-mono);
+    font-weight: 500;
     cursor: pointer;
   }
   .mini:hover, .mini-select:hover { color: var(--accent); border-color: var(--accent); }
@@ -692,10 +693,12 @@
   .bootstrap {
     fill: var(--fg-dim);
     font-family: var(--font-mono);
+    font-weight: 500;
   }
   .branch-length {
     fill: var(--fg-dim);
     font-family: var(--font-mono);
+    font-weight: 500;
   }
   .internal-hit { fill: transparent; cursor: pointer; }
   .internal-hit:hover { fill: rgba(184, 150, 227, 0.15); }
@@ -721,6 +724,7 @@
   .tree-wrap.pub :global(.bootstrap) { fill: #444444; }
   .tree-wrap.pub :global(.branch-length) { fill: #444444; }
   .tree-wrap.pub :global(.internal-hit) { display: none; }
-  .small { font-size: 0.7rem; }
-  .mono { font-family: var(--font-mono); }
+  .small { font-size: 0.76rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
 </style>

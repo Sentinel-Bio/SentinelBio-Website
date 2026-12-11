@@ -12,7 +12,7 @@
 
   async function load() {
     try {
-      job = await adminGetJob(id);
+      job = await adminGetJob(id ?? '');
     } catch (e) {
       error = e instanceof Error ? e.message : 'failed';
     }
@@ -86,7 +86,8 @@
   .pill {
     padding: 0.2rem 0.5rem;
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
   }
@@ -102,7 +103,7 @@
   .label {
     text-transform: uppercase;
     letter-spacing: 0.18em;
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     color: var(--fg-dim);
     display: block;
     margin-bottom: 0.3rem;
@@ -111,13 +112,15 @@
     background: var(--bg-inset);
     padding: 1rem;
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.82rem;
     white-space: pre-wrap;
     word-break: break-word;
     margin: 0;
   }
   pre.err { color: #e88; }
-  .mono { font-family: var(--font-mono); font-size: 0.72rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; font-size: 0.76rem; }
   .dim { color: var(--fg-dim); }
   .error { color: #c93535; }
 

@@ -7,7 +7,8 @@
 
 :root {
   --font-display: 'Fraunces', Georgia, serif;
-  --font-body: 'EB Garamond', 'Iowan Old Style', Georgia, serif;
+  /* Literata: a serif drawn for long reading on screens (sturdy strokes, generous x-height). */
+  --font-body: 'Literata', 'Iowan Old Style', Georgia, serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -24,7 +25,7 @@
 
   --fg: #2b2419;                 /* nearly-black ink */
   --fg-muted: #5b4f3e;
-  --fg-dim: #8a7d6b;
+  --fg-dim: #6a5e4c;
   --fg-inverse: #f3ead8;
 
   --accent: #6a4ba3;             /* muted purple */
@@ -47,7 +48,7 @@
 
   --fg: #e8e3d3;                 /* warm off-white */
   --fg-muted: #a89f8c;
-  --fg-dim: #6b6479;
+  --fg-dim: #9a93aa;
   --fg-inverse: #15121c;
 
   --accent: #b896e3;             /* lighter purple for contrast on dark */
@@ -70,7 +71,7 @@
 
   --fg: #eef2f5;
   --fg-muted: #8ba3b8;
-  --fg-dim: #5a7085;
+  --fg-dim: #7f98ad;
   --fg-inverse: #070e16;
 
   --accent: #4fd6c8;             /* bioluminescent cyan */
@@ -87,14 +88,16 @@
 * { box-sizing: border-box; }
 
 html, body { margin: 0; padding: 0; height: 100%; }
+/* One step up from the browser default: every rem-based size scales with it. */
+html { font-size: 106.25%; -webkit-text-size-adjust: 100%; }
 
 body {
   font-family: var(--font-body);
   font-size: 16px;
-  line-height: 1.55;
+  line-height: 1.6;
   color: var(--fg);
   background: var(--bg-base);
-  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 .app-root {
@@ -125,8 +128,11 @@ h1, h2, h3 {
   font-family: var(--font-display);
   color: var(--fg);
   margin: 0;
-  letter-spacing: -0.01em;
-  font-weight: 420;
+  letter-spacing: -0.005em;
+  font-weight: 560;
+  /* Fraunces draws hairline strokes at large optical sizes; pin a sturdier master. */
+  font-optical-sizing: none;
+  font-variation-settings: 'opsz' 30;
 }
 
 a { color: var(--accent); text-decoration: none; }
@@ -134,8 +140,9 @@ a:hover { color: var(--accent-bright); }
 
 button {
   font-family: var(--font-mono);
-  font-size: 0.82rem;
-  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 0.7em 1.3em;
   border: 1px solid var(--border-strong);
@@ -182,6 +189,103 @@ button.primary:hover:not(:disabled) {
   font-family: var(--font-display);
   font-size: 1.4rem;
   color: var(--fg);
-  font-weight: 500;
+  font-weight: 600;
 }
 .brand em { color: var(--accent); font-style: italic; }
+
+
+/* ========================================================================
+   Botanical — EXPERIMENTAL. A green theme with leaf-vein and wood ornaments.
+   Day = light variant, night = [data-appearance='dark']. Opt-in from the
+   header (leaf button); the other themes are untouched.
+   ====================================================================== */
+:root {
+  --tree-hue-from: 205;   /* radial tree palette: start hue and how far it sweeps */
+  --tree-hue-span: 300;
+}
+
+[data-theme='botanical'] {
+  --bg-base: #edf0dc;            /* lichen */
+  --bg-raised: #e1e8c9;
+  --bg-inset: #f6f8ea;
+  --bg-accent: #1f3d26;
+  --bg-accent-soft: #2f5a38;
+
+  --fg: #1b2a1b;                 /* forest ink */
+  --fg-muted: #41563d;
+  --fg-dim: #586c52;
+  --fg-inverse: #f3f6e6;
+
+  --accent: #2f6b32;             /* leaf green */
+  --accent-bright: #3f8a3f;
+  --accent-dim: rgba(47, 107, 50, 0.14);
+
+  --border: rgba(27, 42, 27, 0.16);
+  --border-strong: rgba(27, 42, 27, 0.32);
+  --noise-opacity: 0;
+
+  --tree-hue-from: 18;
+  --tree-hue-span: 170;
+
+  --wood: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 22%, rgba(0,0,0,.22)), url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27420%27 height=%27320%27%3E%3Cdefs%3E%3Cfilter id=%27g%27 x=%270%27 y=%270%27 width=%27100%25%27 height=%27100%25%27 color-interpolation-filters=%27sRGB%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.006 0.2%27 numOctaves=%274%27 seed=%277%27/%3E%3CfeColorMatrix values=%270 0 0 0 0.3 0 0 0 0 0.17 0 0 0 0 0.07 1.9 0 0 0 -0.62%27/%3E%3C/filter%3E%3C/defs%3E%3Crect width=%27420%27 height=%27320%27 fill=%27%23c4975c%27/%3E%3Crect width=%27420%27 height=%27320%27 filter=%27url(%23g)%27 opacity=%270.85%27/%3E%3C/svg%3E");
+  --vein-corner: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27260%27 height=%27260%27 viewBox=%27-10 -60 260 260%27 fill=%27none%27 stroke=%27%232f6b32%27 stroke-opacity=%270.22%27 stroke-width=%271.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cdefs%3E%3Cg id=%27l%27%3E%3Cpath d=%27M0 0 C 18 -26 52 -34 86 0 C 52 34 18 26 0 0 Z%27/%3E%3Cpath d=%27M0 0 L 86 0%27/%3E%3Cpath d=%27M16 0 L 34 -14 M16 0 L 34 14 M32 0 L 52 -16 M32 0 L 52 16 M48 0 L 68 -13 M48 0 L 68 13 M62 0 L 76 -8 M62 0 L 76 8%27/%3E%3C/g%3E%3C/defs%3E%3Cuse href=%27%23l%27 transform=%27translate(8 150) rotate(-38) scale(2.55)%27/%3E%3C/svg%3E");
+  --vine-line: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%2716%27 viewBox=%270 0 160 16%27 fill=%27none%27 stroke=%27%232f6b32%27 stroke-opacity=%270.75%27 stroke-width=%271.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M0 8 Q20 1 40 8 T80 8 T120 8 T160 8%27/%3E%3Cg fill=%27%232f6b32%27 fill-opacity=%270.75%27 stroke=%27none%27%3E%3Cpath d=%27M28 4 q4 -5 9 -3 q-2 5 -9 3z%27/%3E%3Cpath d=%27M68 12 q4 5 9 3 q-2 -5 -9 -3z%27/%3E%3Cpath d=%27M108 4 q4 -5 9 -3 q-2 5 -9 3z%27/%3E%3Cpath d=%27M148 12 q4 5 9 3 q-2 -5 -9 -3z%27/%3E%3C/g%3E%3C/svg%3E");
+  --veins-card: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27260%27 height=%27260%27 viewBox=%27-10 -60 260 260%27 fill=%27none%27 stroke=%27%23ffffff%27 stroke-opacity=%270.24%27 stroke-width=%271.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cdefs%3E%3Cg id=%27l%27%3E%3Cpath d=%27M0 0 C 18 -26 52 -34 86 0 C 52 34 18 26 0 0 Z%27/%3E%3Cpath d=%27M0 0 L 86 0%27/%3E%3Cpath d=%27M16 0 L 34 -14 M16 0 L 34 14 M32 0 L 52 -16 M32 0 L 52 16 M48 0 L 68 -13 M48 0 L 68 13 M62 0 L 76 -8 M62 0 L 76 8%27/%3E%3C/g%3E%3C/defs%3E%3Cuse href=%27%23l%27 transform=%27translate(8 150) rotate(-38) scale(2.55)%27/%3E%3C/svg%3E");
+}
+
+[data-theme='botanical'][data-appearance='dark'] {
+  --bg-base: #0c1710;            /* understory at night */
+  --bg-raised: #14241a;
+  --bg-inset: #08110b;
+  --bg-accent: #1b3322;
+  --bg-accent-soft: #27472f;
+
+  --fg: #e3ecd8;
+  --fg-muted: #a9bf9f;
+  --fg-dim: #8da283;
+  --fg-inverse: #0c1710;
+
+  --accent: #82d16f;
+  --accent-bright: #a6e592;
+  --accent-dim: rgba(130, 209, 111, 0.16);
+
+  --border: rgba(227, 236, 216, 0.1);
+  --border-strong: rgba(227, 236, 216, 0.24);
+
+  --wood: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0) 22%, rgba(0,0,0,.3)), url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27420%27 height=%27320%27%3E%3Cdefs%3E%3Cfilter id=%27g%27 x=%270%27 y=%270%27 width=%27100%25%27 height=%27100%25%27 color-interpolation-filters=%27sRGB%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.006 0.2%27 numOctaves=%274%27 seed=%277%27/%3E%3CfeColorMatrix values=%270 0 0 0 0.12 0 0 0 0 0.06 0 0 0 0 0.02 1.9 0 0 0 -0.62%27/%3E%3C/filter%3E%3C/defs%3E%3Crect width=%27420%27 height=%27320%27 fill=%27%234c301b%27/%3E%3Crect width=%27420%27 height=%27320%27 filter=%27url(%23g)%27 opacity=%270.85%27/%3E%3C/svg%3E");
+  --vein-corner: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27260%27 height=%27260%27 viewBox=%27-10 -60 260 260%27 fill=%27none%27 stroke=%27%2382d16f%27 stroke-opacity=%270.2%27 stroke-width=%271.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cdefs%3E%3Cg id=%27l%27%3E%3Cpath d=%27M0 0 C 18 -26 52 -34 86 0 C 52 34 18 26 0 0 Z%27/%3E%3Cpath d=%27M0 0 L 86 0%27/%3E%3Cpath d=%27M16 0 L 34 -14 M16 0 L 34 14 M32 0 L 52 -16 M32 0 L 52 16 M48 0 L 68 -13 M48 0 L 68 13 M62 0 L 76 -8 M62 0 L 76 8%27/%3E%3C/g%3E%3C/defs%3E%3Cuse href=%27%23l%27 transform=%27translate(8 150) rotate(-38) scale(2.55)%27/%3E%3C/svg%3E");
+  --vine-line: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%2716%27 viewBox=%270 0 160 16%27 fill=%27none%27 stroke=%27%2382d16f%27 stroke-opacity=%270.7%27 stroke-width=%271.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M0 8 Q20 1 40 8 T80 8 T120 8 T160 8%27/%3E%3Cg fill=%27%2382d16f%27 fill-opacity=%270.7%27 stroke=%27none%27%3E%3Cpath d=%27M28 4 q4 -5 9 -3 q-2 5 -9 3z%27/%3E%3Cpath d=%27M68 12 q4 5 9 3 q-2 -5 -9 -3z%27/%3E%3Cpath d=%27M108 4 q4 -5 9 -3 q-2 5 -9 3z%27/%3E%3Cpath d=%27M148 12 q4 5 9 3 q-2 -5 -9 -3z%27/%3E%3C/g%3E%3C/svg%3E");
+  --veins-card: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27260%27 height=%27260%27 viewBox=%27-10 -60 260 260%27 fill=%27none%27 stroke=%27%230c1710%27 stroke-opacity=%270.22%27 stroke-width=%271.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cdefs%3E%3Cg id=%27l%27%3E%3Cpath d=%27M0 0 C 18 -26 52 -34 86 0 C 52 34 18 26 0 0 Z%27/%3E%3Cpath d=%27M0 0 L 86 0%27/%3E%3Cpath d=%27M16 0 L 34 -14 M16 0 L 34 14 M32 0 L 52 -16 M32 0 L 52 16 M48 0 L 68 -13 M48 0 L 68 13 M62 0 L 76 -8 M62 0 L 76 8%27/%3E%3C/g%3E%3C/defs%3E%3Cuse href=%27%23l%27 transform=%27translate(8 150) rotate(-38) scale(2.55)%27/%3E%3C/svg%3E");
+}
+
+/* Leaf veins replace the paper grain as the page texture. */
+.app-root[data-theme='botanical']::before {
+  opacity: 1;
+  mix-blend-mode: normal;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27240%27 height=%27240%27 viewBox=%270 0 240 240%27 fill=%27none%27 stroke=%27%232f6b32%27 stroke-opacity=%270.075%27 stroke-width=%271.1%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cdefs%3E%3Cg id=%27l%27%3E%3Cpath d=%27M0 0 C 18 -26 52 -34 86 0 C 52 34 18 26 0 0 Z%27/%3E%3Cpath d=%27M0 0 L 86 0%27/%3E%3Cpath d=%27M16 0 L 34 -14 M16 0 L 34 14 M32 0 L 52 -16 M32 0 L 52 16 M48 0 L 68 -13 M48 0 L 68 13 M62 0 L 76 -8 M62 0 L 76 8%27/%3E%3C/g%3E%3C/defs%3E%3Cuse href=%27%23l%27 transform=%27translate(26 46) rotate(25)%27/%3E%3Cuse href=%27%23l%27 transform=%27translate(168 62) rotate(150) scale(.8)%27/%3E%3Cuse href=%27%23l%27 transform=%27translate(70 188) rotate(-60) scale(.9)%27/%3E%3Cuse href=%27%23l%27 transform=%27translate(214 206) rotate(100) scale(.7)%27/%3E%3Cuse href=%27%23l%27 transform=%27translate(120 120) rotate(-15) scale(.55)%27/%3E%3C/svg%3E");
+}
+.app-root[data-theme='botanical'][data-appearance='dark']::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27240%27 height=%27240%27 viewBox=%270 0 240 240%27 fill=%27none%27 stroke=%27%2382d16f%27 stroke-opacity=%270.07%27 stroke-width=%271.1%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cdefs%3E%3Cg id=%27l%27%3E%3Cpath d=%27M0 0 C 18 -26 52 -34 86 0 C 52 34 18 26 0 0 Z%27/%3E%3Cpath d=%27M0 0 L 86 0%27/%3E%3Cpath d=%27M16 0 L 34 -14 M16 0 L 34 14 M32 0 L 52 -16 M32 0 L 52 16 M48 0 L 68 -13 M48 0 L 68 13 M62 0 L 76 -8 M62 0 L 76 8%27/%3E%3C/g%3E%3C/defs%3E%3Cuse href=%27%23l%27 transform=%27translate(26 46) rotate(25)%27/%3E%3Cuse href=%27%23l%27 transform=%27translate(168 62) rotate(150) scale(.8)%27/%3E%3Cuse href=%27%23l%27 transform=%27translate(70 188) rotate(-60) scale(.9)%27/%3E%3Cuse href=%27%23l%27 transform=%27translate(214 206) rotate(100) scale(.7)%27/%3E%3Cuse href=%27%23l%27 transform=%27translate(120 120) rotate(-15) scale(.55)%27/%3E%3C/svg%3E");
+}
+
+/* A vine instead of a hairline under the header. */
+.app-root[data-theme='botanical'] .site-header {
+  border-bottom: 0;
+  padding-bottom: 2.1rem;
+  background: var(--vine-line) left bottom / 160px 16px repeat-x;
+}
+
+/* Cards carry a faint leaf in the corner. */
+.app-root[data-theme='botanical'] .action-card {
+  background-image: var(--veins-card);
+  background-repeat: no-repeat;
+  background-position: right -38px bottom -52px;
+  background-size: 230px;
+}
+.app-root[data-theme='botanical'] .pin-card,
+.app-root[data-theme='botanical'] .section-card {
+  background-image: var(--vein-corner);
+  background-repeat: no-repeat;
+  background-position: right -40px bottom -56px;
+  background-size: 200px;
+}

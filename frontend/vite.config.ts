@@ -9,7 +9,10 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [tailwindcss(), sveltekit()],
     server: {
-      host: '0.0.0.0',
+      // Loopback by default so the dev server is not reachable from the LAN; put a
+      // reverse proxy in front for remote access (see deploy/README.md), or set
+      // VITE_HOST=0.0.0.0 to expose it deliberately.
+      host: process.env.VITE_HOST ?? '127.0.0.1',
       port: 5173,
       allowedHosts: true as any,
       proxy: {
@@ -21,7 +24,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     preview: {
-      host: '0.0.0.0',
+      host: process.env.VITE_HOST ?? '127.0.0.1',
       port: 4173,
       allowedHosts: true as any,
     },

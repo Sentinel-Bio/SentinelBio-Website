@@ -183,17 +183,18 @@
     font-size: 0.82rem;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .small { font-size: 0.66rem; }
+  .small { font-size: 0.76rem; }
   .mini {
     padding: 0.15rem 0.5rem;
-    font-size: 0.66rem;
+    font-size: 0.76rem;
     background: transparent;
     border: 1px solid var(--border);
     color: var(--fg-muted);
     margin-left: 0.2rem;
   }
   .mini:hover { color: var(--accent); border-color: var(--accent); }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
   .dim { color: var(--fg-dim); }
   .error { color: #c93535; }
   .warn { color: #e0b060; margin: 0.4rem 0 0; }

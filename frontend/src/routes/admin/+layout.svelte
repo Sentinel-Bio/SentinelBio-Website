@@ -26,6 +26,7 @@
 {/if}
 
 <style>
-  .mono { font-family: var(--font-mono); font-size: 0.8rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; font-size: 0.8rem; }
   .dim { color: var(--fg-dim); }
 </style>

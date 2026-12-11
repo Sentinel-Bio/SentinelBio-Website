@@ -66,7 +66,7 @@
     busy = false;
   }
 
-  function onTreeSelect(node: TreeNode) {
+  function onTreeSelect(node: { taxid: number | null; name: string }) {
     selectedTaxid = node.taxid;
     selectedName = node.name;
     doSearch();
@@ -164,7 +164,7 @@
     color: var(--fg);
     flex: 1;
   }
-  .selection-bar button { padding: 0.35rem 0.8rem; font-size: 0.7rem; }
+  .selection-bar button { padding: 0.35rem 0.8rem; font-size: 0.76rem; }
 
   .tree-section {
     margin: 1.5rem 0 2.5rem;
@@ -172,7 +172,7 @@
   .tree-eyebrow {
     text-transform: uppercase;
     letter-spacing: 0.18em;
-    font-size: 0.68rem;
+    font-size: 0.76rem;
     color: var(--fg-dim);
     margin-bottom: 0.75rem;
     text-align: center;
@@ -207,7 +207,7 @@
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .thumb-placeholder {
     width: 100%; height: 100%; display: grid; place-items: center;
-    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em;
+    font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.1em;
   }
 
   .info { padding: 0.9rem 1rem; }
@@ -222,7 +222,8 @@
     font-size: 0.85rem;
     margin-top: 0.15rem;
   }
-  .mono { font-family: var(--font-mono); font-size: 0.72rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; font-size: 0.76rem; }
   .dim { color: var(--fg-dim); margin-top: 0.4rem; }
 
   .fetch-btn { margin-bottom: 1.5rem; }

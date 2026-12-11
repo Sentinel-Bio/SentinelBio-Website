@@ -385,7 +385,7 @@
     position: absolute; bottom: 0.5rem; right: 0.75rem;
     padding: 0.3rem 0.6rem;
     background: rgba(0,0,0,0.4);
-    font-size: 0.68rem;
+    font-size: 0.76rem;
   }
 
   .title-block { margin-bottom: 2rem; }
@@ -400,7 +400,8 @@
     font-size: 1.15rem;
     margin-bottom: 0.25rem;
   }
-  .mono { font-family: var(--font-mono); font-size: 0.75rem; }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; font-size: 0.76rem; }
   .dim { color: var(--fg-dim); }
 
   .body {
@@ -422,7 +423,7 @@
     margin-top: 1rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     color: var(--accent);
     border-bottom: 1px solid var(--accent-dim);
     padding-bottom: 2px;
@@ -431,7 +432,8 @@
   .meta-block + .meta-block { margin-top: 1.5rem; }
   .meta-block h4 {
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.22em;
     color: var(--fg-dim);
@@ -445,6 +447,7 @@
     grid-template-columns: auto 1fr;
     gap: 0.35rem 1rem;
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.8rem;
   }
   .taxa .rank { color: var(--fg-dim); text-transform: lowercase; }
@@ -461,6 +464,7 @@
     grid-template-columns: auto 1fr;
     gap: 0.4rem 1rem;
     font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 0.8rem;
     margin: 0;
   }
@@ -502,7 +506,7 @@
   }
   figure { margin: 0; }
   figure img { width: 100%; height: auto; display: block; background: var(--bg-inset); }
-  figcaption { margin-top: 0.4rem; font-size: 0.72rem; line-height: 1.5; }
+  figcaption { margin-top: 0.4rem; font-size: 0.76rem; line-height: 1.5; }
 
   .assembly-list { list-style: none; padding: 0; margin: 0; font-size: 0.85rem; }
   .assembly-list li { margin-bottom: 0.4rem; display: flex; gap: 0.5rem; align-items: baseline; }
@@ -516,7 +520,8 @@
   .descendants { margin: 3rem 0 1rem; }
   .descendants-head {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.22em;
     color: var(--fg-dim);
@@ -550,7 +555,7 @@
     font-size: 0.82rem;
     line-height: 1.2;
   }
-  .dec-common { color: var(--fg-muted); font-size: 0.72rem; margin-top: 0.2rem; }
+  .dec-common { color: var(--fg-muted); font-size: 0.76rem; margin-top: 0.2rem; }
 
 .assembly-list { list-style: none; padding: 0; margin: 0; font-size: 0.85rem; }
   .assembly-list li {
@@ -569,7 +574,8 @@
 .photo-gallery { margin: 3rem 0 1rem; }
   .gallery-head {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.22em;
     color: var(--fg-dim);
@@ -608,7 +614,7 @@
     font-style: italic;
   }
   .photo .attrib {
-    font-size: 0.65rem;
+    font-size: 0.76rem;
     line-height: 1.4;
   }
 
@@ -622,7 +628,7 @@
     padding-bottom: 0.5rem;
   }
   .subtree-title {
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.22em;
     color: var(--fg-dim);
@@ -631,7 +637,7 @@
   .view-toggle { display: flex; gap: 0.25rem; }
   .view-toggle button {
     padding: 0.3rem 0.7rem;
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     border: 1px solid var(--border-strong);
     background: transparent;
     color: var(--fg-muted);
@@ -643,7 +649,7 @@
   }
 
   .trait-src {
-    font-size: 0.6rem;
+    font-size: 0.76rem;
     margin-left: 0.3rem;
   }
 </style>

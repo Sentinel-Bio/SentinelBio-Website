@@ -125,7 +125,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.75rem;
+    font-size: 0.76rem;
   }
   th, td {
     padding: 0.3rem 0.5rem;
@@ -135,7 +135,8 @@
   th {
     text-align: left;
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-weight: 500;
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
     color: var(--fg-dim);
@@ -155,11 +156,12 @@
   .cmd-block pre {
     background: var(--bg-inset);
     padding: 0.5rem;
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     overflow: auto;
     word-break: break-all;
   }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-family: var(--font-mono);
+    font-weight: 500; }
   .dim { color: var(--fg-dim); }
   .small { font-size: 0.78rem; }
 </style>
